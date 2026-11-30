@@ -77,10 +77,13 @@ public partial class Player : CharacterBody2D, IDamageable
 
 	private float _attackTimer = 0.0f;
 	private Tween _invulnerabilityTween;
+	private AnimatedSprite2D _animatedSprite;
 
 	public override void _Ready()
 	{
 		AddToGroup("player");
+		_animatedSprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+		_animatedSprite?.Play("idle");
 
 		// Inicjalizacja HealthComponent
 		if (Health == null)
@@ -139,7 +142,38 @@ public partial class Player : CharacterBody2D, IDamageable
 			Velocity = Vector2.Zero;
 		}
 
+		UpdateAnimation(direction);
 		MoveAndSlide();
+	}
+
+	/// <summary>
+	/// Dobiera i odtwarza animację postaci w zależności od kierunku ruchu.
+	/// </summary>
+	private void UpdateAnimation(Vector2 direction)
+	{
+		if (_animatedSprite == null)
+		{
+			return;
+		}
+
+		string targetAnimation;
+		if (direction == Vector2.Zero)
+		{
+			targetAnimation = "idle";
+		}
+		else if (Mathf.Abs(direction.X) >= Mathf.Abs(direction.Y))
+		{
+			targetAnimation = direction.X > 0 ? "walk_right" : "walk_left";
+		}
+		else
+		{
+			targetAnimation = direction.Y > 0 ? "walk_down" : "walk_up";
+		}
+
+		if (_animatedSprite.Animation != targetAnimation || !_animatedSprite.IsPlaying())
+		{
+			_animatedSprite.Play(targetAnimation);
+		}
 	}
 
 	/// <summary>
@@ -218,6 +252,7 @@ public partial class Player : CharacterBody2D, IDamageable
 	{
 		GD.Print("[Player] Gracz zginął! Koniec gry.");
 		_invulnerabilityTween?.Kill();
+		_animatedSprite?.Stop();
 		Modulate = new Color(0.4f, 0.4f, 0.4f, 0.8f);
 		GameEvents.EmitPlayerDied();
 	}

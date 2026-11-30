@@ -33,9 +33,13 @@ public partial class DummyEnemy : CharacterBody2D, IDamageable
 	/// </summary>
 	public float CurrentHealth => Health?.CurrentHealth ?? 0.0f;
 
+	private AnimatedSprite2D _animatedSprite;
+
 	public override void _Ready()
 	{
 		AddToGroup("enemies");
+		_animatedSprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+		_animatedSprite?.Play("walk_right");
 
 		// Zapewnienie obecności HealthComponent
 		if (Health == null)
@@ -52,6 +56,28 @@ public partial class DummyEnemy : CharacterBody2D, IDamageable
 		Health.Initialize(MaxHealth);
 		Health.Damaged += OnDamaged;
 		Health.Died += OnDied;
+	}
+
+	public override void _PhysicsProcess(double delta)
+	{
+		UpdateAnimation();
+	}
+
+	/// <summary>
+	/// Aktualizuje kierunek animacji przeciwnika na podstawie poziomej prędkości ruchu.
+	/// </summary>
+	private void UpdateAnimation()
+	{
+		if (_animatedSprite == null || Mathf.IsZeroApprox(Velocity.X))
+		{
+			return;
+		}
+
+		string targetAnimation = Velocity.X > 0 ? "walk_right" : "walk_left";
+		if (_animatedSprite.Animation != targetAnimation || !_animatedSprite.IsPlaying())
+		{
+			_animatedSprite.Play(targetAnimation);
+		}
 	}
 
 	/// <summary>
