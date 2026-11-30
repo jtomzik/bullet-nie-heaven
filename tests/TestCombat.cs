@@ -11,17 +11,17 @@ namespace BulletNieHeaven.Tests;
 /// </summary>
 public partial class TestCombat : Node2D
 {
-	private GameUI _gameUI;
-	private ProgressBar _healthBar;
+	private HUD _gameUI;
+	private TextureProgressBar _healthBar;
 	private Label _healthLabel;
 
 	public override void _Ready()
 	{
-		_gameUI = GetNodeOrNull<GameUI>("GameUI");
+		_gameUI = GetNodeOrNull<HUD>("GameUI");
 
 		if (_gameUI != null)
 		{
-			_healthBar = _gameUI.FindChild("HealthBar", true, false) as ProgressBar;
+			_healthBar = _gameUI.FindChild("HealthBar", true, false) as TextureProgressBar;
 			_healthLabel = _gameUI.FindChild("HealthLabel", true, false) as Label;
 
 			// Usunięcie jednolitego czerwonego modulate w scenie testowej, aby pasek był czytelny
