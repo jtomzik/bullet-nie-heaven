@@ -34,6 +34,12 @@ public static class GameEvents
 	public static event Action<Vector2> OnEnemyDied;
 
 	/// <summary>
+	/// Zdarzenie wywoływane, gdy spawner fal przechodzi na kolejny poziom trudności (co pełną minutę gry).
+	/// Parametr: numer minuty gry (0 na starcie).
+	/// </summary>
+	public static event Action<int> OnDifficultyIncreased;
+
+	/// <summary>
 	/// Emituje zdarzenie otrzymania obrażeń przez gracza.
 	/// </summary>
 	public static void EmitPlayerDamaged(float currentHealth, float maxHealth)
@@ -64,5 +70,13 @@ public static class GameEvents
 	public static void EmitEnemyDied(Vector2 deathPosition)
 	{
 		OnEnemyDied?.Invoke(deathPosition);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie wzrostu poziomu trudności (np. pod kątem komunikatu w HUD).
+	/// </summary>
+	public static void EmitDifficultyIncreased(int minute)
+	{
+		OnDifficultyIncreased?.Invoke(minute);
 	}
 }

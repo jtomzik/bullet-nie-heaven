@@ -160,6 +160,10 @@ public partial class Player : CharacterBody2D, IDamageable
 					{
 						contactDamage = dummy.ContactDamage;
 					}
+					else if (collider is Enemy enemy)
+					{
+						contactDamage = enemy.ContactDamage;
+					}
 
 					TakeDamage(contactDamage);
 					break;

@@ -33,6 +33,12 @@ public partial class Bullet : Area2D
 
     private float _timeAlive = 0.0f;
 
+    /// <summary>
+    /// Czy pocisk już kogoś trafił. QueueFree() usuwa węzeł dopiero pod koniec klatki,
+    /// więc bez tej flagi jeden pocisk mógłby zranić kilku wrogów w tej samej klatce.
+    /// </summary>
+    private bool _hasHit = false;
+
     public override void _Ready()
     {
         // Podpięcie sygnałów kolizji Area2D
@@ -86,6 +92,11 @@ public partial class Bullet : Area2D
     /// <param name="target">Trafiony obiekt (Area2D lub Body2D).</param>
     private void HandleHit(Node target)
     {
+        if (_hasHit)
+        {
+            return;
+        }
+
         // Ignoruj gracza i inne pociski
         if (target is Bullet || target is Player || target.IsInGroup("player"))
         {
@@ -98,6 +109,7 @@ public partial class Bullet : Area2D
         // Jeśli trafiony obiekt implementuje interfejs IDamageable
         if (target is IDamageable damageable)
         {
+            _hasHit = true;
             damageable.TakeDamage(Damage);
             QueueFree();
             return;
@@ -106,6 +118,7 @@ public partial class Bullet : Area2D
         // Sprawdź metodę TakeDamage przez odbicie/call w Godot
         if (target.HasMethod("TakeDamage"))
         {
+            _hasHit = true;
             target.Call("TakeDamage", Damage);
             QueueFree();
             return;
@@ -114,6 +127,7 @@ public partial class Bullet : Area2D
         // Jeżeli to wróg bez metody obrażeń, pocisk i tak znika po trafieniu
         if (isEnemy)
         {
+            _hasHit = true;
             QueueFree();
         }
     }
