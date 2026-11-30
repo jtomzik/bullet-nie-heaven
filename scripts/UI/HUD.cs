@@ -8,7 +8,7 @@ namespace RogueGame.UI;
 /// Kontroler interfejsu użytkownika (HUD) podczas rozgrywki.
 /// Wyświetla pasek zdrowia gracza, licznik czasu oraz reaguje na zdarzenia z GameEvents.
 /// </summary>
-public partial class GameUI : CanvasLayer
+public partial class HUD : CanvasLayer
 {
 	[ExportGroup("UI References")]
 	[Export] private TextureProgressBar _healthBar;
@@ -27,6 +27,16 @@ public partial class GameUI : CanvasLayer
 		_healthLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopBarContainer/HealthContainer/HealthLabel");
 		_timerLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopBarContainer/TimerContainer/TimerLabel");
 
+		// Subskrypcja na globalne zdarzenie zmiany punktów życia gracza
+		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
+
+		// Synchronizacja początkowego stanu HP, jeśli Player wykonał _Ready() przed HUD
+		if (GetTree().GetFirstNodeInGroup("player") is BulletNieHeaven.Player player && player.Health != null)
+		{
+			_maxHealth = player.Health.MaxHealth;
+			_currentHealth = Mathf.Clamp(player.Health.CurrentHealth, 0f, _maxHealth);
+		}
+
 		// Inicjalizacja paska zdrowia i tekstu
 		if (_healthBar != null)
 		{
@@ -34,9 +44,6 @@ public partial class GameUI : CanvasLayer
 			_healthBar.Value = _currentHealth;
 		}
 		UpdateHealthText();
-
-		// Subskrypcja na globalne zdarzenie zmiany punktów życia gracza
-		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
 	}
 
 	public override void _ExitTree()
