@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/entities/dummy_enemy.tscn" id="3_enemy"]
 [ext_resource type="PackedScene" uid="uid://d3crcqmje8ywe" path="res://scenes/UI/HUD.tscn" id="4_hud"]
 [ext_resource type="Script" path="res://scripts/entities/XpDropper.cs" id="5_dropper"]
+[ext_resource type="Script" path="res://scripts/entities/GameManager.cs" id="6_manager"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(1280, 20)
@@ -57,6 +58,9 @@ shape = SubResource("RectangleShape2D_wall_v")
 script = ExtResource("5_dropper")
 XpPerEnemy = 2
 
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("6_manager")
+
 [node name="GameUI" parent="." instance=ExtResource("4_hud")]
 
 [node name="Instructions" type="CanvasLayer" parent="."]
@@ -67,11 +71,11 @@ offset_top = 490.0
 offset_right = 720.0
 offset_bottom = 636.0
 theme_override_font_sizes/font_size = 13
-text = "TEST walki i XP (SCRUM-28/29, sprint 4: SCRUM-69/70/71)
+text = "TEST walki i XP (SCRUM-28/29, sprint 4: SCRUM-69/70/71/51)
 • WSAD / Strzałki: ruch; auto-atak strzela w najbliższego wroga
 • Pokonany wróg zostawia niebieski kryształek XP (2 XP), który leci do gracza w zasięgu
-• Awans co 5/10/15... XP: klawisze 1/2/3 wybierają ulepszenie
-• Kolizja z wrogiem: -15 HP, nietykalność 0.8s"
+• Awans co 5/10/15... XP: gra się pauzuje, klawisze 1/2/3 wybierają ulepszenie
+• Kolizja z wrogiem: -15 HP, nietykalność 0.8s; śmierć: wynik w konsoli (GameManager)"
 
 [node name="XpLabel" type="Label" parent="Instructions"]
 offset_left = 12.0
