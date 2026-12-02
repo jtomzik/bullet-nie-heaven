@@ -158,4 +158,22 @@ public partial class HealthComponent : Node
 		EmitSignal(SignalName.Healed, amount);
 		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
 	}
+
+	/// <summary>
+	/// Zwiększa maksymalną pulę życia i leczy o tę samą wartość (ulepszenie max_health).
+	/// </summary>
+	/// <param name="amount">O ile zwiększyć maksymalne życie.</param>
+	public void IncreaseMaxHealth(float amount)
+	{
+		if (IsDead || amount <= 0.0f)
+		{
+			return;
+		}
+
+		MaxHealth += amount;
+		CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + amount);
+
+		EmitSignal(SignalName.Healed, amount);
+		EmitSignal(SignalName.HealthChanged, CurrentHealth, MaxHealth);
+	}
 }
