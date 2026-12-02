@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://crd5rh167pksw" path="res://scenes/entities/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/entities/dummy_enemy.tscn" id="3_enemy"]
 [ext_resource type="PackedScene" uid="uid://d3crcqmje8ywe" path="res://scenes/UI/HUD.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://scripts/entities/XpDropper.cs" id="5_dropper"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(1280, 20)
@@ -52,6 +53,10 @@ shape = SubResource("RectangleShape2D_wall_v")
 position = Vector2(1162, 324)
 shape = SubResource("RectangleShape2D_wall_v")
 
+[node name="XpDropper" type="Node" parent="."]
+script = ExtResource("5_dropper")
+XpPerEnemy = 2
+
 [node name="GameUI" parent="." instance=ExtResource("4_hud")]
 
 [node name="Instructions" type="CanvasLayer" parent="."]
@@ -68,4 +73,5 @@ text = "TEST SCRUM-28 & SCRUM-29: Auto-atak, System Życia i Obrażeń
 • Wróg (DummyEnemy): reaguje mrugnięciem, przy 0 HP znika (QueueFree)
 • Kolizja z wrogiem: gracz traci 15 HP przy dotknięciu wroga
 • Nietykalność (I-Frames): gracz mruga przez 0.8s po trafieniu
-• Pasek HP (GameUI): aktualizuje się w lewym górnym rogu"
+• Pasek HP (GameUI): aktualizuje się w lewym górnym rogu
+• SCRUM-69: pokonany wróg zostawia niebieski kryształek XP, który leci do gracza w zasięgu"
