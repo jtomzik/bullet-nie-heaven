@@ -1,45 +1,101 @@
 using Godot;
-using System.Threading.Tasks;
+using BulletNieHeaven.UI.Network;
 
 public partial class NetworkTest : Control
 {
-	private LineEdit _loginInput;
-	private LineEdit _passwordInput;
+	private const string LoginPanelScenePath = "res://scenes/UI/network/LoginPanel.tscn";
+
+	private Label _authStatusLabel;
 	private Label _statusLabel;
 	private ApiClient _apiClient;
+	private LoginPanel _activeLoginPanel;
 
 	public override async void _Ready()
 	{
-		_loginInput = GetNode<LineEdit>("VBoxContainer/LoginInput");
-		_passwordInput = GetNode<LineEdit>("VBoxContainer/PasswordInput");
-		_statusLabel = GetNode<Label>("VBoxContainer/StatusLabel");
+		_authStatusLabel = GetNode<Label>("MarginContainer/VBoxContainer/AuthStatusLabel");
+		_statusLabel = GetNode<Label>("MarginContainer/VBoxContainer/StatusLabel");
 
 		_apiClient = GetNode<ApiClient>("/root/ApiClient");
 
-		GetNode<Button>("VBoxContainer/RegisterButton").Pressed += OnRegisterPressed;
-		GetNode<Button>("VBoxContainer/LoginButton").Pressed += OnLoginPressed;
-		GetNode<Button>("VBoxContainer/SubmitScoreButton").Pressed += OnSubmitScorePressed;
-		GetNode<Button>("VBoxContainer/GetScoresButton").Pressed += OnGetScoresPressed;
+		GetNode<Button>("MarginContainer/VBoxContainer/OpenLoginPanelButton").Pressed += OnOpenLoginPanelPressed;
+		GetNode<Button>("MarginContainer/VBoxContainer/SubmitScoreButton").Pressed += OnSubmitScorePressed;
+		GetNode<Button>("MarginContainer/VBoxContainer/GetScoresButton").Pressed += OnGetScoresPressed;
+
+		UpdateAuthStatusLabel();
 
 		// Automatyczny test połączenia przy starcie sceny
 		_statusLabel.Text = "Status: Łączenie z serwerem...";
 		bool online = await _apiClient.Ping();
+		if (!IsInstanceValid(this) || !IsInsideTree()) return;
+
 		_statusLabel.Text = online ? "Status: Serwer ONLINE" : "Status: Serwer OFFLINE";
+	}
+
+	private void OnOpenLoginPanelPressed()
+	{
+		if (_activeLoginPanel != null && IsInstanceValid(_activeLoginPanel))
+		{
+			return;
+		}
+
+		if (!ResourceLoader.Exists(LoginPanelScenePath))
+		{
+			_statusLabel.Text = $"Status: Nie znaleziono sceny {LoginPanelScenePath}";
+			return;
+		}
+
+		var scene = GD.Load<PackedScene>(LoginPanelScenePath);
+		if (scene == null)
+		{
+			_statusLabel.Text = "Status: Nie udało się załadować LoginPanel.tscn";
+			return;
+		}
+
+		_activeLoginPanel = scene.Instantiate<LoginPanel>();
+		_activeLoginPanel.LoginSucceeded += username =>
+		{
+			UpdateAuthStatusLabel();
+			_statusLabel.Text = $"Status: Zalogowano jako {username} (ID: {ApiClient.CurrentUserId}).";
+		};
+		_activeLoginPanel.LoggedOut += () =>
+		{
+			UpdateAuthStatusLabel();
+			_statusLabel.Text = "Status: Wylogowano.";
+		};
+		_activeLoginPanel.Closed += () =>
+		{
+			_activeLoginPanel = null;
+			UpdateAuthStatusLabel();
+		};
+
+		AddChild(_activeLoginPanel);
+	}
+
+	private void UpdateAuthStatusLabel()
+	{
+		if (_authStatusLabel == null) return;
+
+		_authStatusLabel.Text = ApiClient.IsLoggedIn
+			? $"Konto: {ApiClient.CurrentUsername} (ID: {ApiClient.CurrentUserId})"
+			: "Konto: Niezalogowano (tryb gościa / offline)";
 	}
 
 	private async void OnSubmitScorePressed()
 	{
 		_statusLabel.Text = "Status: Wysyłanie wyniku...";
 		bool sentOnline = await _apiClient.SubmitScore(120, 45);
+		if (!IsInstanceValid(this) || !IsInsideTree()) return;
+
 		_statusLabel.Text = sentOnline
 			? "Status: Wynik zapisany ONLINE (i lokalnie)!"
-			: "Status: Tryb OFFLINE - wynik zapisany lokalnie.";
+			: "Status: Tryb OFFLINE / brak logowania - wynik zapisany lokalnie.";
 	}
 
 	private async void OnGetScoresPressed()
 	{
 		_statusLabel.Text = "Status: Pobieranie wyników...";
 		var scores = await _apiClient.GetTop10Scores();
+		if (!IsInstanceValid(this) || !IsInsideTree()) return;
 
 		if (scores.Count == 0)
 		{
@@ -53,33 +109,5 @@ public partial class NetworkTest : Control
 			header += $"{i + 1}. {scores[i].Username} - {scores[i].SurvivalTimeInSeconds}s ({scores[i].EnemiesKilled} zabitych)\n";
 		}
 		_statusLabel.Text = header;
-	}
-
-	private async void OnRegisterPressed()
-	{
-		if (string.IsNullOrWhiteSpace(_loginInput.Text) || string.IsNullOrWhiteSpace(_passwordInput.Text))
-		{
-			_statusLabel.Text = "Status: Pola nie mogą być puste!";
-			return;
-		}
-
-		_statusLabel.Text = "Status: Rejestracja w toku...";
-		bool success = await _apiClient.Register(_loginInput.Text, _passwordInput.Text);
-
-		_statusLabel.Text = success ? "Status: Rejestracja pomyślna!" : "Status: Błąd rejestracji.";
-	}
-
-	private async void OnLoginPressed()
-	{
-		if (string.IsNullOrWhiteSpace(_loginInput.Text) || string.IsNullOrWhiteSpace(_passwordInput.Text))
-		{
-			_statusLabel.Text = "Status: Pola nie mogą być puste!";
-			return;
-		}
-
-		_statusLabel.Text = "Status: Logowanie w toku...";
-		bool success = await _apiClient.Login(_loginInput.Text, _passwordInput.Text);
-
-		_statusLabel.Text = success ? $"Status: Zalogowano jako ID {ApiClient.CurrentUserId}" : "Status: Błędne dane logowania.";
 	}
 }

@@ -40,6 +40,7 @@ public partial class ApiClient : Node
 	public static string SessionToken { get; private set; } = string.Empty;
 	public static int CurrentUserId { get; private set; } = 0;
 	public static string CurrentUsername { get; private set; } = string.Empty;
+	public static string LastErrorMessage { get; private set; } = string.Empty;
 
 	public static bool IsLoggedIn => CurrentUserId > 0 && !string.IsNullOrEmpty(SessionToken);
 
@@ -62,13 +63,16 @@ public partial class ApiClient : Node
 
 	public async Task<bool> Register(string username, string password)
 	{
+		LastErrorMessage = string.Empty;
 		var requestData = new { Username = username, Password = password };
 		string json = JsonSerializer.Serialize(requestData);
-		var content = new StringContent(json, Encoding.UTF8, "application/json");
+		using var content = new StringContent(json, Encoding.UTF8, "application/json");
+		using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
 		try
 		{
-			HttpResponseMessage response = await client.PostAsync($"{BaseUrl}/auth/register", content);
+			HttpResponseMessage response = await client.PostAsync($"{BaseUrl}/auth/register", content, cts.Token);
+			IsServerOnline = true;
 			if (response.IsSuccessStatusCode)
 			{
 				GD.Print("Rejestracja udana!");
@@ -76,11 +80,13 @@ public partial class ApiClient : Node
 			}
 
 			string error = await response.Content.ReadAsStringAsync();
-			GD.PrintErr($"Błąd rejestracji: {error}");
+			LastErrorMessage = ExtractErrorMessage(error, "Błąd rejestracji.");
+			GD.PrintErr($"Błąd rejestracji: {LastErrorMessage}");
 			return false;
 		}
 		catch (Exception e)
 		{
+			LastErrorMessage = "Brak połączenia z serwerem. Sprawdź, czy serwer backendu jest uruchomiony.";
 			GD.PrintErr($"Błąd połączenia (Register): {e.Message}");
 			IsServerOnline = false;
 			return false;
@@ -89,13 +95,16 @@ public partial class ApiClient : Node
 
 	public async Task<bool> Login(string username, string password)
 	{
+		LastErrorMessage = string.Empty;
 		var requestData = new { Username = username, Password = password };
 		string json = JsonSerializer.Serialize(requestData);
-		var content = new StringContent(json, Encoding.UTF8, "application/json");
+		using var content = new StringContent(json, Encoding.UTF8, "application/json");
+		using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
 		try
 		{
-			HttpResponseMessage response = await client.PostAsync($"{BaseUrl}/auth/login", content);
+			HttpResponseMessage response = await client.PostAsync($"{BaseUrl}/auth/login", content, cts.Token);
+			IsServerOnline = true;
 			if (response.IsSuccessStatusCode)
 			{
 				string responseBody = await response.Content.ReadAsStringAsync();
@@ -105,7 +114,6 @@ public partial class ApiClient : Node
 				SessionToken = root.GetProperty("token").GetString() ?? string.Empty;
 				CurrentUserId = root.GetProperty("userId").GetInt32();
 				CurrentUsername = username;
-				IsServerOnline = true;
 
 				client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionToken);
 
@@ -113,11 +121,14 @@ public partial class ApiClient : Node
 				return true;
 			}
 
-			GD.PrintErr("Błędny login lub hasło.");
+			string error = await response.Content.ReadAsStringAsync();
+			LastErrorMessage = ExtractErrorMessage(error, "Nieprawidłowa nazwa użytkownika lub hasło.");
+			GD.PrintErr($"Błąd logowania: {LastErrorMessage}");
 			return false;
 		}
 		catch (Exception e)
 		{
+			LastErrorMessage = "Brak połączenia z serwerem. Sprawdź, czy serwer backendu jest uruchomiony.";
 			GD.PrintErr($"Błąd połączenia (Login): {e.Message}");
 			IsServerOnline = false;
 			return false;
@@ -129,8 +140,46 @@ public partial class ApiClient : Node
 		SessionToken = string.Empty;
 		CurrentUserId = 0;
 		CurrentUsername = string.Empty;
+		LastErrorMessage = string.Empty;
 		client.DefaultRequestHeaders.Authorization = null;
 		GD.Print("Wylogowano.");
+	}
+
+	private static string ExtractErrorMessage(string rawBody, string fallback)
+	{
+		if (string.IsNullOrWhiteSpace(rawBody))
+		{
+			return fallback;
+		}
+
+		string trimmed = rawBody.Trim();
+		try
+		{
+			using JsonDocument doc = JsonDocument.Parse(trimmed);
+			if (doc.RootElement.ValueKind == JsonValueKind.String)
+			{
+				string str = doc.RootElement.GetString();
+				return string.IsNullOrWhiteSpace(str) ? fallback : str;
+			}
+
+			if (doc.RootElement.ValueKind == JsonValueKind.Object)
+			{
+				if (doc.RootElement.TryGetProperty("message", out JsonElement msg) && msg.ValueKind == JsonValueKind.String)
+				{
+					return msg.GetString() ?? fallback;
+				}
+				if (doc.RootElement.TryGetProperty("title", out JsonElement title) && title.ValueKind == JsonValueKind.String)
+				{
+					return title.GetString() ?? fallback;
+				}
+			}
+		}
+		catch (JsonException)
+		{
+			// Odpowiedź nie jest JSON-em (np. czysty tekst z BadRequest/Unauthorized)
+		}
+
+		return trimmed.Trim('"');
 	}
 
 	public async Task<bool> SubmitScore(int survivalTime, int enemiesKilled)
