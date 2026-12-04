@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://jk572ea1hvyv" path="res://scripts/entities/Player.cs" id="1_4flbx"]
 [ext_resource type="PackedScene" path="res://scenes/entities/bullet.tscn" id="2_bullet"]
 [ext_resource type="Texture2D" uid="uid://dlt6mfk4qasff" path="res://assets/sprites/characters/player_sheet.png" id="3_player_sheet"]
+[ext_resource type="Script" path="res://scripts/entities/PlayerExperience.cs" id="4_xp"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("3_player_sheet")
@@ -122,3 +123,6 @@ limit_smoothed = true
 position_smoothing_enabled = true
 position_smoothing_speed = 5.0
 editor_draw_limits = true
+
+[node name="PlayerExperience" type="Node" parent="."]
+script = ExtResource("4_xp")

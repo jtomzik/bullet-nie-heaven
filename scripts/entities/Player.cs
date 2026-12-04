@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Godot;
 using BulletNieHeaven.Entities;
+using BulletNieHeaven.Entities.Upgrades;
 
 namespace BulletNieHeaven;
 
@@ -75,6 +77,27 @@ public partial class Player : CharacterBody2D, IDamageable
 	[Export]
 	public float BulletLifetime { get; set; } = 2.0f;
 
+	[ExportGroup("Zbieranie XP")]
+	/// <summary>
+	/// Promień (w pikselach), w którym kryształki XP zaczynają lecieć do gracza.
+	/// </summary>
+	[Export]
+	public float PickupRadius { get; set; } = 80.0f;
+
+	/// <summary>
+	/// Ile razy wybrano każde ulepszenie (Id z UpgradeIds -> liczba wyborów).
+	/// </summary>
+	public IReadOnlyDictionary<string, int> UpgradeLevels => _upgradeLevels;
+
+	private readonly Dictionary<string, int> _upgradeLevels = new();
+
+	// Wartości bazowe statystyk zapamiętane w _Ready. Bonusy procentowe liczymy od nich,
+	// żeby kolejne wybory tego samego ulepszenia rosły liniowo, a nie wykładniczo.
+	private float _baseSpeed;
+	private float _baseBulletDamage;
+	private float _baseBulletSpeed;
+	private float _basePickupRadius;
+
 	private float _attackTimer = 0.0f;
 	private Tween _invulnerabilityTween;
 	private AnimatedSprite2D _animatedSprite;
@@ -112,6 +135,17 @@ public partial class Player : CharacterBody2D, IDamageable
 		{
 			BulletScene = GD.Load<PackedScene>("res://scenes/entities/bullet.tscn");
 		}
+
+		_baseSpeed = Speed;
+		_baseBulletDamage = BulletDamage;
+		_baseBulletSpeed = BulletSpeed;
+		_basePickupRadius = PickupRadius;
+		GameEvents.OnUpgradeChosen += ApplyUpgrade;
+	}
+
+	public override void _ExitTree()
+	{
+		GameEvents.OnUpgradeChosen -= ApplyUpgrade;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -349,5 +383,48 @@ public partial class Player : CharacterBody2D, IDamageable
 		{
 			GetTree().CurrentScene?.AddChild(bullet);
 		}
+	}
+
+	/// <summary>
+	/// Aplikuje wybrane ulepszenie do statystyk gracza (wywoływane przez GameEvents.OnUpgradeChosen).
+	/// </summary>
+	/// <param name="upgradeId">Identyfikator ulepszenia z UpgradeIds.</param>
+	public void ApplyUpgrade(string upgradeId)
+	{
+		switch (upgradeId)
+		{
+			case UpgradeIds.Damage:
+				BulletDamage += _baseBulletDamage * UpgradeCatalog.DamageBonus;
+				break;
+			case UpgradeIds.FireRate:
+				AttackCooldown = Mathf.Max(UpgradeCatalog.MinAttackCooldown,
+					AttackCooldown * UpgradeCatalog.FireRateCooldownMultiplier);
+				break;
+			case UpgradeIds.MoveSpeed:
+				Speed += _baseSpeed * UpgradeCatalog.MoveSpeedBonus;
+				break;
+			case UpgradeIds.MaxHealth:
+				MaxHealth += UpgradeCatalog.MaxHealthBonus;
+				if (Health != null)
+				{
+					Health.IncreaseMaxHealth(UpgradeCatalog.MaxHealthBonus);
+					GameEvents.EmitPlayerHealthChanged(Health.CurrentHealth, Health.MaxHealth);
+				}
+				break;
+			case UpgradeIds.ProjectileSpeed:
+				BulletSpeed += _baseBulletSpeed * UpgradeCatalog.ProjectileSpeedBonus;
+				break;
+			case UpgradeIds.PickupRadius:
+				PickupRadius += _basePickupRadius * UpgradeCatalog.PickupRadiusBonus;
+				break;
+			default:
+				GD.PrintErr($"[Player] Nieznane ulepszenie: '{upgradeId}'");
+				return;
+		}
+
+		_upgradeLevels[upgradeId] = _upgradeLevels.GetValueOrDefault(upgradeId) + 1;
+		GD.Print($"[Player] Ulepszenie {upgradeId} (poziom {_upgradeLevels[upgradeId]}): " +
+				 $"obrażenia={BulletDamage:0.#}, odstęp strzałów={AttackCooldown:0.###}s, prędkość={Speed:0.#}, " +
+				 $"HP max={Health?.MaxHealth:0.#}, prędkość pocisku={BulletSpeed:0.#}, zasięg XP={PickupRadius:0.#}");
 	}
 }

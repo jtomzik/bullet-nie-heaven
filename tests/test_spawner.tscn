@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://scripts/entities/EnemySpawner.cs" id="3_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/entities/enemy.tscn" id="4_enemy"]
 [ext_resource type="PackedScene" uid="uid://d3crcqmje8ywe" path="res://scenes/UI/HUD.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/entities/XpDropper.cs" id="6_dropper"]
+[ext_resource type="Script" path="res://scripts/entities/GameManager.cs" id="7_manager"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(1280, 20)
@@ -45,6 +47,12 @@ position = Vector2(576, 324)
 script = ExtResource("3_spawner")
 EnemyScene = ExtResource("4_enemy")
 
+[node name="XpDropper" type="Node" parent="."]
+script = ExtResource("6_dropper")
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("7_manager")
+
 [node name="GameUI" parent="." instance=ExtResource("5_hud")]
 
 [node name="Instructions" type="CanvasLayer" parent="."]
@@ -64,4 +72,13 @@ offset_right = 900.0
 offset_bottom = 640.0
 theme_override_font_sizes/font_size = 13
 text = "TEST SCRUM-36: Spawner fal i skalowanie trudności
-• Wrogowie pojawiają się za krawędzią ekranu i idą do gracza | T: przeskok o minutę gry"
+• Wrogowie pojawiają się za krawędzią ekranu i idą do gracza | T: przeskok o minutę gry
+• Sprint 4: kryształki XP, awans (1/2/3 wybór ulepszenia), koniec gry z wynikiem (R od nowa)"
+
+[node name="XpLabel" type="Label" parent="Instructions"]
+offset_left = 12.0
+offset_top = 485.0
+offset_right = 1140.0
+offset_bottom = 512.0
+theme_override_font_sizes/font_size = 16
+text = "Poziom 1   XP 0/5"

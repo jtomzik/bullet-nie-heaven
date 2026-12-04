@@ -1,5 +1,7 @@
+using System.Linq;
 using Godot;
 using BulletNieHeaven.Entities;
+using BulletNieHeaven.Entities.Upgrades;
 
 namespace BulletNieHeaven.Tests;
 
@@ -7,6 +9,8 @@ namespace BulletNieHeaven.Tests;
 /// Kontroler sceny testowej spawnera fal (tests/test_spawner.tscn, SCRUM-36).
 /// Wypisuje tabelę skalowania trudności, pokazuje stan spawnera na ekranie
 /// i pozwala przeskoczyć o minutę gry klawiszem T.
+/// Od sprintu 4 pokazuje też XP i awans: klawisze 1/2/3 wybierają ulepszenie
+/// (zastępują okno Kirila z SCRUM-82), a po śmierci R uruchamia scenę od nowa.
 /// </summary>
 public partial class TestSpawner : Node2D
 {
@@ -19,11 +23,21 @@ public partial class TestSpawner : Node2D
 	private EnemySpawner _spawner;
 	private Label _statusLabel;
 	private int _kills;
+	private Label _xpLabel;
+	private UpgradeDefinition[] _pendingOptions;
+	private bool _runEnded;
 
 	public override void _Ready()
 	{
 		_spawner = GetNodeOrNull<EnemySpawner>("EnemySpawner");
 		_statusLabel = GetNodeOrNull<Label>("Instructions/StatusLabel");
+		_xpLabel = GetNodeOrNull<Label>("Instructions/XpLabel");
+
+		// Kontroler musi reagować na klawisze także podczas pauzy (wybór ulepszenia, koniec gry).
+		ProcessMode = ProcessModeEnum.Always;
+		GameEvents.OnXpChanged += OnXpChanged;
+		GameEvents.OnPlayerLeveledUp += OnPlayerLeveledUp;
+		GameEvents.OnRunEnded += OnRunEnded;
 
 		if (_spawner == null)
 		{
@@ -46,10 +60,50 @@ public partial class TestSpawner : Node2D
 	public override void _ExitTree()
 	{
 		GameEvents.OnEnemyDied -= OnEnemyDied;
+		GameEvents.OnXpChanged -= OnXpChanged;
+		GameEvents.OnPlayerLeveledUp -= OnPlayerLeveledUp;
+		GameEvents.OnRunEnded -= OnRunEnded;
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (@event is not InputEventKey { Pressed: true, Echo: false } key)
+		{
+			return;
+		}
+
+		if (_pendingOptions != null)
+		{
+			int index = key.Keycode switch
+			{
+				Key.Key1 => 0,
+				Key.Key2 => 1,
+				Key.Key3 => 2,
+				_ => -1,
+			};
+
+			if (index >= 0 && index < _pendingOptions.Length)
+			{
+				UpgradeDefinition chosen = _pendingOptions[index];
+				_pendingOptions = null;
+				GD.Print($"[TestSpawner] Wybrano ulepszenie: {chosen}");
+				GameEvents.EmitUpgradeChosen(chosen.Id);
+			}
+			return;
+		}
+
+		if (_runEnded && key.Keycode == Key.R)
+		{
+			// GameManager wykryje nowego gracza po przeładowaniu, zacznie nowe podejście i zdejmie pauzę.
+			GetTree().ReloadCurrentScene();
+			return;
+		}
+
+		if (GetTree().Paused)
+		{
+			return;
+		}
+
 		if (_spawner != null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.T })
 		{
 			_spawner.AdvanceTime(60.0f);
@@ -83,5 +137,36 @@ public partial class TestSpawner : Node2D
 	{
 		_kills++;
 		GD.Print($"[TestSpawner] Wróg pokonany przy {position.Round()} (łącznie: {_kills})");
+	}
+
+	private void OnXpChanged(int currentXp, int requiredXp, int level)
+	{
+		if (_xpLabel != null && _pendingOptions == null && !_runEnded)
+		{
+			_xpLabel.Text = $"Poziom {level}   XP {currentXp}/{requiredXp}";
+		}
+	}
+
+	private void OnPlayerLeveledUp(int newLevel, UpgradeDefinition[] options)
+	{
+		_pendingOptions = options;
+		GD.Print($"[TestSpawner] Awans na poziom {newLevel}, pauza={GetTree().Paused}. Opcje: {string.Join<UpgradeDefinition>(", ", options)}");
+		if (_xpLabel != null)
+		{
+			_xpLabel.Text = $"AWANS na poziom {newLevel}! Wybierz: " +
+							string.Join("   ", options.Select((o, i) => $"[{i + 1}] {o.Name} ({o.Description})"));
+		}
+	}
+
+	private void OnRunEnded(RunResult result)
+	{
+		_runEnded = true;
+		_pendingOptions = null;
+		GD.Print($"[TestSpawner] Koniec gry: {result}");
+		if (_xpLabel != null)
+		{
+			_xpLabel.Text = $"KONIEC GRY  czas {result.SurvivalTime:0}s, zabójstwa {result.Kills}, " +
+							$"poziom {result.Level}, wynik {result.Score}   [R] od nowa";
+		}
 	}
 }
