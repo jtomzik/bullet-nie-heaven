@@ -8,6 +8,8 @@ public partial class NetworkTest : Control
 
 	private Label _authStatusLabel;
 	private Label _statusLabel;
+	private SpinBox _survivalTimeSpinBox;
+	private SpinBox _killsSpinBox;
 	private ApiClient _apiClient;
 	private LoginPanel _activeLoginPanel;
 	private LeaderboardPanel _activeLeaderboardPanel;
@@ -16,13 +18,21 @@ public partial class NetworkTest : Control
 	{
 		_authStatusLabel = GetNode<Label>("MarginContainer/VBoxContainer/AuthStatusLabel");
 		_statusLabel = GetNode<Label>("MarginContainer/VBoxContainer/StatusLabel");
+		_survivalTimeSpinBox = GetNode<SpinBox>("MarginContainer/VBoxContainer/RunInputsRow/SurvivalTimeSpinBox");
+		_killsSpinBox = GetNode<SpinBox>("MarginContainer/VBoxContainer/RunInputsRow/KillsSpinBox");
 
 		_apiClient = GetNode<ApiClient>("/root/ApiClient");
 
 		GetNode<Button>("MarginContainer/VBoxContainer/OpenLoginPanelButton").Pressed += OnOpenLoginPanelPressed;
 		GetNode<Button>("MarginContainer/VBoxContainer/OpenLeaderboardPanelButton").Pressed += OnOpenLeaderboardPanelPressed;
+		GetNode<Button>("MarginContainer/VBoxContainer/SimulateRunEndedButton").Pressed += OnSimulateRunEndedPressed;
 		GetNode<Button>("MarginContainer/VBoxContainer/SubmitScoreButton").Pressed += OnSubmitScorePressed;
 		GetNode<Button>("MarginContainer/VBoxContainer/GetScoresButton").Pressed += OnGetScoresPressed;
+
+		if (_apiClient?.Reporter != null)
+		{
+			_apiClient.Reporter.ScoreReported += OnScoreReported;
+		}
 
 		UpdateAuthStatusLabel();
 
@@ -32,6 +42,14 @@ public partial class NetworkTest : Control
 		if (!IsInstanceValid(this) || !IsInsideTree()) return;
 
 		_statusLabel.Text = online ? "Status: Serwer ONLINE" : "Status: Serwer OFFLINE";
+	}
+
+	public override void _ExitTree()
+	{
+		if (_apiClient?.Reporter != null && IsInstanceValid(_apiClient.Reporter))
+		{
+			_apiClient.Reporter.ScoreReported -= OnScoreReported;
+		}
 	}
 
 	private void OnOpenLoginPanelPressed()
@@ -110,6 +128,29 @@ public partial class NetworkTest : Control
 		_authStatusLabel.Text = ApiClient.IsLoggedIn
 			? $"Konto: {ApiClient.CurrentUsername} (ID: {ApiClient.CurrentUserId})"
 			: "Konto: Niezalogowano (tryb gościa / offline)";
+	}
+
+	private async void OnSimulateRunEndedPressed()
+	{
+		if (_apiClient?.Reporter == null)
+		{
+			_statusLabel.Text = "Status: Brak ScoreReporter pod /root/ApiClient.";
+			return;
+		}
+
+		float survivalTime = _survivalTimeSpinBox != null ? (float)_survivalTimeSpinBox.Value : 185f;
+		int kills = _killsSpinBox != null ? (int)_killsSpinBox.Value : 64;
+
+		_statusLabel.Text = $"Status: Symulacja OnRunEnded ({survivalTime:0}s, {kills} zabójstw)...";
+		await _apiClient.Reporter.SimulateRunEndedAsync(survivalTime, kills);
+	}
+
+	private void OnScoreReported(bool sentOnline, int survivalTimeSeconds, int enemiesKilled, string statusMessage)
+	{
+		if (!IsInstanceValid(this) || !IsInsideTree()) return;
+
+		string mode = sentOnline ? "ONLINE" : "OFFLINE/LOKALNIE";
+		_statusLabel.Text = $"ScoreReporter [{mode}]: {statusMessage}";
 	}
 
 	private async void OnSubmitScorePressed()

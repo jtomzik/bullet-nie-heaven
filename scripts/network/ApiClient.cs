@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Linq;
+using BulletNieHeaven.Network;
 using HttpClient = System.Net.Http.HttpClient;
 
 // Model pojedynczego rekordu rankingu (gotowy do użycia przez skrypty UI)
@@ -43,6 +44,15 @@ public partial class ApiClient : Node
 	public static string LastErrorMessage { get; private set; } = string.Empty;
 
 	public static bool IsLoggedIn => CurrentUserId > 0 && !string.IsNullOrEmpty(SessionToken);
+
+	public ScoreReporter Reporter { get; private set; }
+
+	public override void _Ready()
+	{
+		ProcessMode = ProcessModeEnum.Always;
+		Reporter = new ScoreReporter { Name = "ScoreReporter" };
+		AddChild(Reporter);
+	}
 
 	// Szybkie sprawdzenie statusu serwera z limitem czasu (domyślnie 3 sekundy)
 	public async Task<bool> Ping(int timeoutSeconds = 3)
