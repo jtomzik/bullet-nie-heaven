@@ -4,11 +4,13 @@ using BulletNieHeaven.UI.Network;
 public partial class NetworkTest : Control
 {
 	private const string LoginPanelScenePath = "res://scenes/UI/network/LoginPanel.tscn";
+	private const string LeaderboardPanelScenePath = "res://scenes/UI/network/LeaderboardPanel.tscn";
 
 	private Label _authStatusLabel;
 	private Label _statusLabel;
 	private ApiClient _apiClient;
 	private LoginPanel _activeLoginPanel;
+	private LeaderboardPanel _activeLeaderboardPanel;
 
 	public override async void _Ready()
 	{
@@ -18,6 +20,7 @@ public partial class NetworkTest : Control
 		_apiClient = GetNode<ApiClient>("/root/ApiClient");
 
 		GetNode<Button>("MarginContainer/VBoxContainer/OpenLoginPanelButton").Pressed += OnOpenLoginPanelPressed;
+		GetNode<Button>("MarginContainer/VBoxContainer/OpenLeaderboardPanelButton").Pressed += OnOpenLeaderboardPanelPressed;
 		GetNode<Button>("MarginContainer/VBoxContainer/SubmitScoreButton").Pressed += OnSubmitScorePressed;
 		GetNode<Button>("MarginContainer/VBoxContainer/GetScoresButton").Pressed += OnGetScoresPressed;
 
@@ -69,6 +72,35 @@ public partial class NetworkTest : Control
 		};
 
 		AddChild(_activeLoginPanel);
+	}
+
+	private void OnOpenLeaderboardPanelPressed()
+	{
+		if (_activeLeaderboardPanel != null && IsInstanceValid(_activeLeaderboardPanel))
+		{
+			return;
+		}
+
+		if (!ResourceLoader.Exists(LeaderboardPanelScenePath))
+		{
+			_statusLabel.Text = $"Status: Nie znaleziono sceny {LeaderboardPanelScenePath}";
+			return;
+		}
+
+		var scene = GD.Load<PackedScene>(LeaderboardPanelScenePath);
+		if (scene == null)
+		{
+			_statusLabel.Text = "Status: Nie udało się załadować LeaderboardPanel.tscn";
+			return;
+		}
+
+		_activeLeaderboardPanel = scene.Instantiate<LeaderboardPanel>();
+		_activeLeaderboardPanel.Closed += () =>
+		{
+			_activeLeaderboardPanel = null;
+		};
+
+		AddChild(_activeLeaderboardPanel);
 	}
 
 	private void UpdateAuthStatusLabel()

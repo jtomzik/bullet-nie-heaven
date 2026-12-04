@@ -184,11 +184,13 @@ public partial class ApiClient : Node
 
 	public async Task<bool> SubmitScore(int survivalTime, int enemiesKilled)
 	{
+		LastErrorMessage = string.Empty;
 		// Zawsze zapisujemy wynik lokalnie jako kopię zapasową i rekord offline
 		SaveLocalScore(survivalTime, enemiesKilled);
 
 		if (!IsLoggedIn)
 		{
+			LastErrorMessage = "Brak zalogowanego konta — wynik zapisano wyłącznie lokalnie.";
 			GD.Print("Tryb offline / brak logowania: wynik zapisany wyłącznie lokalnie.");
 			return false;
 		}
@@ -201,22 +203,27 @@ public partial class ApiClient : Node
 		};
 
 		string json = JsonSerializer.Serialize(requestData);
-		var content = new StringContent(json, Encoding.UTF8, "application/json");
+		using var content = new StringContent(json, Encoding.UTF8, "application/json");
+		using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
 		try
 		{
-			HttpResponseMessage response = await client.PostAsync($"{BaseUrl}/score", content);
+			HttpResponseMessage response = await client.PostAsync($"{BaseUrl}/score", content, cts.Token);
+			IsServerOnline = true;
 			if (response.IsSuccessStatusCode)
 			{
 				GD.Print("Wynik pomyślnie wysłany na serwer oraz zapisany lokalnie!");
 				return true;
 			}
 
-			GD.PrintErr("Błąd serwera przy zapisie wyniku (zapisano lokalnie).");
+			string error = await response.Content.ReadAsStringAsync();
+			LastErrorMessage = ExtractErrorMessage(error, "Błąd serwera przy zapisie wyniku (zapisano lokalnie).");
+			GD.PrintErr($"Błąd serwera przy zapisie wyniku: {LastErrorMessage}");
 			return false;
 		}
 		catch (Exception e)
 		{
+			LastErrorMessage = "Brak połączenia z serwerem. Wynik zapisano lokalnie.";
 			GD.PrintErr($"Brak połączenia (SubmitScore): {e.Message}. Wynik zapisano lokalnie.");
 			IsServerOnline = false;
 			return false;
@@ -226,9 +233,12 @@ public partial class ApiClient : Node
 	// Pobiera TOP 10 z serwera; w razie braku połączenia automatycznie zwraca lokalne TOP 10
 	public async Task<List<ScoreEntry>> GetTop10Scores()
 	{
+		LastErrorMessage = string.Empty;
+		using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
 		try
 		{
-			HttpResponseMessage response = await client.GetAsync($"{BaseUrl}/score/top10");
+			HttpResponseMessage response = await client.GetAsync($"{BaseUrl}/score/top10", cts.Token);
 			if (response.IsSuccessStatusCode)
 			{
 				IsServerOnline = true;
@@ -237,13 +247,16 @@ public partial class ApiClient : Node
 				return scores ?? new List<ScoreEntry>();
 			}
 
+			IsServerOnline = false;
+			LastErrorMessage = "Serwer zwrócił błąd przy pobieraniu rankingu. Wyświetlono wyniki lokalne.";
 			GD.PrintErr("Błąd pobierania rankingu online. Przełączanie na wyniki lokalne.");
 			return GetLocalTop10Scores();
 		}
 		catch (Exception e)
 		{
-			GD.PrintErr($"Brak połączenia (GetTop10Scores): {e.Message}. Ładowanie wyników lokalnych.");
 			IsServerOnline = false;
+			LastErrorMessage = "Serwer nie odpowiada (tryb offline). Wyświetlono wyniki lokalne.";
+			GD.PrintErr($"Brak połączenia (GetTop10Scores): {e.Message}. Ładowanie wyników lokalnych.");
 			return GetLocalTop10Scores();
 		}
 	}

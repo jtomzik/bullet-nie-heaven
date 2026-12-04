@@ -43,6 +43,11 @@ custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 text = "Otwórz panel logowania (SCRUM-84)"
 
+[node name="OpenLeaderboardPanelButton" type="Button" parent="MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "Otwórz ranking TOP 10 (SCRUM-85)"
+
 [node name="HSeparator" type="HSeparator" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
 
