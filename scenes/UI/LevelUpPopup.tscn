@@ -1,0 +1,495 @@
+[gd_scene format=3 uid="uid://beo7an22e4tmh"]
+
+[ext_resource type="Script" path="res://scripts/UI/LevelUpPopup.cs" id="1_levelup"]
+[ext_resource type="Theme" path="res://assets/themes/MenuTheme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://b3a7q10o5hyco" path="res://assets/sprites/weapons/proca.png" id="3_proca"]
+[ext_resource type="Texture2D" uid="uid://c6v2vwpml3t2j" path="res://assets/sprites/weapons/pocisk.png" id="4_pocisk"]
+[ext_resource type="Texture2D" uid="uid://3gwoqjklxqnm" path="res://assets/sprites/map/krzak.png" id="5_krzak"]
+
+[sub_resource type="Gradient" id="Gradient_gold_vignette"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(0.14, 0.12, 0.05, 0.18, 0.06, 0.06, 0.05, 0.62, 0.02, 0.025, 0.03, 0.92)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_gold_vignette"]
+gradient = SubResource("Gradient_gold_vignette")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_card_wrapper"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_normal"]
+bg_color = Color(0.1, 0.115, 0.125, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.38, 0.44, 0.34, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_hover"]
+bg_color = Color(0.15, 0.185, 0.16, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.95, 0.78, 0.36, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.95, 0.78, 0.36, 0.3)
+shadow_size = 18
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_pressed"]
+bg_color = Color(0.08, 0.1, 0.09, 0.98)
+border_width_left = 2
+border_width_top = 4
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.64, 0.25, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_bg"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.07, 0.08, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.38, 0.3, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="LevelUpPopup" type="CanvasLayer" node_paths=PackedStringArray("_rootControl", "_levelBadgeLabel", "_titleLabel", "_subtitleLabel", "_statusLabel", "_cardsRow")]
+layer = 9
+process_mode = 3
+script = ExtResource("1_levelup")
+_rootControl = NodePath("RootControl")
+_levelBadgeLabel = NodePath("RootControl/CenterContainer/MainVBox/HeaderBlock/LevelBadge")
+_titleLabel = NodePath("RootControl/CenterContainer/MainVBox/HeaderBlock/TitleLabel")
+_subtitleLabel = NodePath("RootControl/CenterContainer/MainVBox/HeaderBlock/SubtitleLabel")
+_statusLabel = NodePath("RootControl/CenterContainer/MainVBox/StatusLabel")
+_cardsRow = NodePath("RootControl/CenterContainer/MainVBox/CardsRow")
+
+[node name="RootControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="DimBackdrop" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.04, 0.05, 0.78)
+
+[node name="Vignette" type="TextureRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_gold_vignette")
+expand_mode = 1
+
+[node name="LevelUpSparks" type="CPUParticles2D" parent="RootControl"]
+position = Vector2(576, 610)
+amount = 32
+lifetime = 4.5
+preprocess = 1.5
+emission_shape = 3
+emission_rect_extents = Vector2(600, 90)
+direction = Vector2(0, -1)
+spread = 25.0
+gravity = Vector2(0, -8)
+initial_velocity_min = 16.0
+initial_velocity_max = 36.0
+scale_amount_min = 2.0
+scale_amount_max = 5.0
+color = Color(0.98, 0.82, 0.36, 0.55)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="RootControl/CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="HeaderBlock" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="LevelBadge" type="Label" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.84, 0.56, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "LEVEL 2 REACHED • TIME FROZEN"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.89, 0.54, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.02, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 9
+theme_override_constants/shadow_outline_size = 6
+theme_override_font_sizes/font_size = 52
+text = "LEVEL UP!"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.82, 0.74, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "Choose one upgrade to empower your run"
+horizontal_alignment = 1
+
+[node name="CardsRow" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Card1" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow"]
+custom_minimum_size = Vector2(248, 304)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card_wrapper")
+
+[node name="CardButton" type="Button" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1"]
+layout_mode = 2
+focus_neighbor_left = NodePath("../../Card3/CardButton")
+focus_neighbor_right = NodePath("../../Card2/CardButton")
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_card_hover")
+
+[node name="ContentMargin" type="MarginContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="ContentVBox" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CategoryLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.72, 0.34, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "WEAPON"
+
+[node name="HotkeyLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "[1]"
+horizontal_alignment = 2
+
+[node name="IconFrame" type="CenterContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IconBackdrop" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox/IconFrame"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_icon_bg")
+
+[node name="IconRect" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox/IconFrame/IconBackdrop"]
+texture_filter = 1
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_proca")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 20
+text = "Heavy Slingshot"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescriptionLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.8, 0.76, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "Reinforces your shots to hit enemies much harder."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="DeltaLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.84, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = "+10 Bullet Damage"
+horizontal_alignment = 1
+
+[node name="SelectBadge" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card1/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.36, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "SELECT"
+horizontal_alignment = 1
+
+[node name="Card2" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow"]
+custom_minimum_size = Vector2(248, 304)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card_wrapper")
+
+[node name="CardButton" type="Button" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2"]
+layout_mode = 2
+focus_neighbor_left = NodePath("../../Card1/CardButton")
+focus_neighbor_right = NodePath("../../Card3/CardButton")
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_card_hover")
+
+[node name="ContentMargin" type="MarginContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="ContentVBox" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CategoryLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.72, 0.34, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "ATTACK SPEED"
+
+[node name="HotkeyLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "[2]"
+horizontal_alignment = 2
+
+[node name="IconFrame" type="CenterContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IconBackdrop" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox/IconFrame"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_icon_bg")
+
+[node name="IconRect" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox/IconFrame/IconBackdrop"]
+texture_filter = 1
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_pocisk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 20
+text = "Rapid Fire"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescriptionLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.8, 0.76, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "Reduces time between automatic attacks."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="DeltaLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.84, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = "+15% Attack Speed"
+horizontal_alignment = 1
+
+[node name="SelectBadge" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card2/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.36, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "SELECT"
+horizontal_alignment = 1
+
+[node name="Card3" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow"]
+custom_minimum_size = Vector2(248, 304)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card_wrapper")
+
+[node name="CardButton" type="Button" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3"]
+layout_mode = 2
+focus_neighbor_left = NodePath("../../Card2/CardButton")
+focus_neighbor_right = NodePath("../../Card1/CardButton")
+theme_override_styles/normal = SubResource("StyleBoxFlat_card_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_card_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_card_hover")
+
+[node name="ContentMargin" type="MarginContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="ContentVBox" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CategoryLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.72, 0.34, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "VITALITY"
+
+[node name="HotkeyLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "[3]"
+horizontal_alignment = 2
+
+[node name="IconFrame" type="CenterContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox"]
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IconBackdrop" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox/IconFrame"]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_icon_bg")
+
+[node name="IconRect" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox/IconFrame/IconBackdrop"]
+texture_filter = 1
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_krzak")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 20
+text = "Forest Vitality"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DescriptionLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.8, 0.76, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "Boosts maximum health and immediately restores vitality."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="DeltaLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.84, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = "+25 Max HP & Heal"
+horizontal_alignment = 1
+
+[node name="SelectBadge" type="Label" parent="RootControl/CenterContainer/MainVBox/CardsRow/Card3/ContentMargin/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.36, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "SELECT"
+horizontal_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="RootControl/CenterContainer/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.68, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "Keys [1] [2] [3] or Arrow Keys + Enter"
+horizontal_alignment = 1

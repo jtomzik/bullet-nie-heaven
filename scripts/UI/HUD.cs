@@ -19,6 +19,7 @@ public partial class GameUI : CanvasLayer
 	[Export] private float _maxHealth = 100f;
 	[Export] private float _currentHealth = 100f;
 	[Export(PropertyHint.File, "*.tscn")] private string _gameOverScenePath = "res://scenes/UI/GameOver.tscn";
+	[Export(PropertyHint.File, "*.tscn")] private string _levelUpScenePath = "res://scenes/UI/LevelUpPopup.tscn";
 
 	private float _elapsedTime = 0f;
 	private int _enemiesKilled = 0;
@@ -42,6 +43,7 @@ public partial class GameUI : CanvasLayer
 		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
 		GameEvents.OnEnemyDied += OnEnemyDied;
 		GameEvents.OnPlayerDied += OnPlayerDied;
+		GameEvents.OnPlayerLeveledUp += OnPlayerLeveledUp;
 	}
 
 	public override void _ExitTree()
@@ -50,6 +52,7 @@ public partial class GameUI : CanvasLayer
 		GameEvents.OnPlayerHealthChanged -= OnPlayerHealthChanged;
 		GameEvents.OnEnemyDied -= OnEnemyDied;
 		GameEvents.OnPlayerDied -= OnPlayerDied;
+		GameEvents.OnPlayerLeveledUp -= OnPlayerLeveledUp;
 	}
 
 	private void OnPlayerHealthChanged(float currentHealth, float maxHealth)
@@ -76,18 +79,39 @@ public partial class GameUI : CanvasLayer
 			return;
 		}
 
-		if (string.IsNullOrWhiteSpace(_gameOverScenePath) || !ResourceLoader.Exists(_gameOverScenePath))
+		GameOver gameOver = InstantiateOverlay<GameOver>(_gameOverScenePath);
+		gameOver?.ShowGameOver(_elapsedTime, _enemiesKilled, saveScore: true);
+	}
+
+	private void OnPlayerLeveledUp(int newLevel)
+	{
+		if (_isGameOver) return;
+
+		if (GetTree().GetFirstNodeInGroup(LevelUpPopup.GroupName) != null)
 		{
 			return;
 		}
 
-		PackedScene packed = GD.Load<PackedScene>(_gameOverScenePath);
-		if (packed?.Instantiate() is GameOver gameOver)
+		LevelUpPopup popup = InstantiateOverlay<LevelUpPopup>(_levelUpScenePath);
+		popup?.ShowLevelUp(newLevel);
+	}
+
+	private T InstantiateOverlay<T>(string scenePath) where T : Node
+	{
+		if (string.IsNullOrWhiteSpace(scenePath) || !ResourceLoader.Exists(scenePath))
 		{
-			Node targetParent = GetTree().CurrentScene ?? GetParent();
-			targetParent?.AddChild(gameOver);
-			gameOver.ShowGameOver(_elapsedTime, _enemiesKilled, saveScore: true);
+			return null;
 		}
+
+		PackedScene packed = GD.Load<PackedScene>(scenePath);
+		if (packed?.Instantiate() is not T instance)
+		{
+			return null;
+		}
+
+		Node targetParent = GetTree().CurrentScene ?? GetParent();
+		targetParent?.AddChild(instance);
+		return instance;
 	}
 
 	public override void _Process(double delta)

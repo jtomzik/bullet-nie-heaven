@@ -34,6 +34,18 @@ public static class GameEvents
 	public static event Action<Vector2> OnEnemyDied;
 
 	/// <summary>
+	/// Zdarzenie wywoływane przy awansie gracza na wyższy poziom.
+	/// Parametr: nowy numer poziomu gracza.
+	/// </summary>
+	public static event Action<int> OnPlayerLeveledUp;
+
+	/// <summary>
+	/// Zdarzenie wywoływane po wybraniu ulepszenia przez gracza.
+	/// Parametr: identyfikator wybranego ulepszenia.
+	/// </summary>
+	public static event Action<string> OnUpgradeSelected;
+
+	/// <summary>
 	/// Emituje zdarzenie otrzymania obrażeń przez gracza.
 	/// </summary>
 	public static void EmitPlayerDamaged(float currentHealth, float maxHealth)
@@ -64,5 +76,21 @@ public static class GameEvents
 	public static void EmitEnemyDied(Vector2 deathPosition)
 	{
 		OnEnemyDied?.Invoke(deathPosition);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie awansu na wyższy poziom (np. otwarcie ekranu wyboru ulepszeń).
+	/// </summary>
+	public static void EmitPlayerLeveledUp(int newLevel)
+	{
+		OnPlayerLeveledUp?.Invoke(newLevel);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie wyboru ulepszenia przez gracza.
+	/// </summary>
+	public static void EmitUpgradeSelected(string upgradeId)
+	{
+		OnUpgradeSelected?.Invoke(upgradeId);
 	}
 }
