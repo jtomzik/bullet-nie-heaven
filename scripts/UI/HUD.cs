@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using BulletNieHeaven.Entities;
+using BulletNieHeaven.Entities.Upgrades;
 
 namespace RogueGame.UI;
 
@@ -8,7 +9,7 @@ namespace RogueGame.UI;
 /// Kontroler interfejsu użytkownika (HUD) podczas rozgrywki.
 /// Wyświetla pasek zdrowia gracza, licznik czasu oraz reaguje na zdarzenia z GameEvents.
 /// </summary>
-public partial class GameUI : CanvasLayer
+public partial class HUD : CanvasLayer
 {
 	[ExportGroup("UI References")]
 	[Export] private TextureProgressBar _healthBar;
@@ -31,6 +32,20 @@ public partial class GameUI : CanvasLayer
 		_healthLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopBarContainer/HealthContainer/HealthLabel");
 		_timerLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopBarContainer/TimerContainer/TimerLabel");
 
+		// Subskrypcja na globalne zdarzenia rozgrywki
+		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
+		GameEvents.OnEnemyDied += OnEnemyDied;
+		GameEvents.OnPlayerDied += OnPlayerDied;
+		GameEvents.OnRunEnded += OnRunEnded;
+		GameEvents.OnPlayerLeveledUp += OnPlayerLeveledUp;
+
+		// Synchronizacja początkowego stanu HP, jeśli Player wykonał _Ready() przed HUD
+		if (GetTree().GetFirstNodeInGroup("player") is BulletNieHeaven.Player player && player.Health != null)
+		{
+			_maxHealth = player.Health.MaxHealth;
+			_currentHealth = Mathf.Clamp(player.Health.CurrentHealth, 0f, _maxHealth);
+		}
+
 		// Inicjalizacja paska zdrowia i tekstu
 		if (_healthBar != null)
 		{
@@ -38,12 +53,6 @@ public partial class GameUI : CanvasLayer
 			_healthBar.Value = _currentHealth;
 		}
 		UpdateHealthText();
-
-		// Subskrypcja na globalne zdarzenia rozgrywki
-		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
-		GameEvents.OnEnemyDied += OnEnemyDied;
-		GameEvents.OnPlayerDied += OnPlayerDied;
-		GameEvents.OnPlayerLeveledUp += OnPlayerLeveledUp;
 	}
 
 	public override void _ExitTree()
@@ -52,6 +61,7 @@ public partial class GameUI : CanvasLayer
 		GameEvents.OnPlayerHealthChanged -= OnPlayerHealthChanged;
 		GameEvents.OnEnemyDied -= OnEnemyDied;
 		GameEvents.OnPlayerDied -= OnPlayerDied;
+		GameEvents.OnRunEnded -= OnRunEnded;
 		GameEvents.OnPlayerLeveledUp -= OnPlayerLeveledUp;
 	}
 
@@ -71,6 +81,20 @@ public partial class GameUI : CanvasLayer
 
 	private void OnPlayerDied()
 	{
+		// Jeśli GameManager jest aktywny, poczekamy na oficjalny OnRunEnded(RunResult).
+		if (GameManager.Instance != null) return;
+
+		OpenGameOver(_elapsedTime, _enemiesKilled, saveScore: true);
+	}
+
+	private void OnRunEnded(RunResult result)
+	{
+		if (result == null) return;
+		OpenGameOver(result.SurvivalTime, result.Kills, saveScore: false);
+	}
+
+	private void OpenGameOver(float survivalTime, int kills, bool saveScore)
+	{
 		if (_isGameOver) return;
 		_isGameOver = true;
 
@@ -80,10 +104,10 @@ public partial class GameUI : CanvasLayer
 		}
 
 		GameOver gameOver = InstantiateOverlay<GameOver>(_gameOverScenePath);
-		gameOver?.ShowGameOver(_elapsedTime, _enemiesKilled, saveScore: true);
+		gameOver?.ShowGameOver(survivalTime, kills, saveScore);
 	}
 
-	private void OnPlayerLeveledUp(int newLevel)
+	private void OnPlayerLeveledUp(int newLevel, UpgradeDefinition[] options)
 	{
 		if (_isGameOver) return;
 
@@ -93,7 +117,7 @@ public partial class GameUI : CanvasLayer
 		}
 
 		LevelUpPopup popup = InstantiateOverlay<LevelUpPopup>(_levelUpScenePath);
-		popup?.ShowLevelUp(newLevel);
+		popup?.ShowLevelUp(newLevel, options);
 	}
 
 	private T InstantiateOverlay<T>(string scenePath) where T : Node

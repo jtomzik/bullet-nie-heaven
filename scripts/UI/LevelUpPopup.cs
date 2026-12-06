@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using BulletNieHeaven;
 using BulletNieHeaven.Entities;
+using BulletNieHeaven.Entities.Upgrades;
 using Godot;
 
 namespace RogueGame.UI;
@@ -9,7 +9,7 @@ namespace RogueGame.UI;
 /// <summary>
 /// Ekran wyboru ulepszeń po awansie na nowy poziom (LevelUpPopup.tscn).
 /// Zatrzymuje czas w grze (GetTree().Paused = true) na czas wyboru karty
-/// i wznawia rozgrywkę po wybraniu jednego z ulepszeń.
+/// i wznawia rozgrywkę po wybraniu jednego z ulepszeń z UpgradeCatalog.
 /// </summary>
 public partial class LevelUpPopup : CanvasLayer
 {
@@ -18,16 +18,7 @@ public partial class LevelUpPopup : CanvasLayer
 	[Signal]
 	public delegate void UpgradeSelectedEventHandler(string upgradeId);
 
-	private sealed record UpgradeDefinition(
-		string Id,
-		string Category,
-		string Title,
-		string Description,
-		string DeltaText,
-		string IconPath,
-		Rect2? AtlasRegion,
-		Action<Player> ApplyEffect
-	);
+	private sealed record UpgradeVisuals(string Category, string FallbackIconPath, Rect2? AtlasRegion = null);
 
 	private sealed class CardWidgets
 	{
@@ -40,94 +31,14 @@ public partial class LevelUpPopup : CanvasLayer
 		public Label DeltaLabel { get; init; }
 	}
 
-	private static readonly UpgradeDefinition[] UpgradePool =
+	private static readonly Dictionary<string, UpgradeVisuals> VisualsByUpgradeId = new()
 	{
-		new(
-			"heavy_slingshot",
-			"WEAPON",
-			"Heavy Slingshot",
-			"Reinforces your shots to hit forest enemies much harder.",
-			"+10 Bullet Damage",
-			"res://assets/sprites/weapons/proca.png",
-			null,
-			player => player.BulletDamage += 10.0f
-		),
-		new(
-			"rapid_fire",
-			"ATTACK SPEED",
-			"Rapid Fire",
-			"Reduces the cooldown between your automatic attacks.",
-			"+15% Attack Speed",
-			"res://assets/sprites/weapons/pocisk.png",
-			null,
-			player => player.AttackCooldown = Mathf.Max(0.18f, player.AttackCooldown * 0.85f)
-		),
-		new(
-			"velocity_bolts",
-			"PROJECTILE",
-			"Velocity Bolts",
-			"Launches projectiles faster so fewer shots miss moving targets.",
-			"+120 Bullet Speed",
-			"res://assets/sprites/weapons/pocisk.png",
-			null,
-			player => player.BulletSpeed += 120.0f
-		),
-		new(
-			"eagle_eye",
-			"RANGE",
-			"Eagle Eye",
-			"Expands target acquisition radius across the arena.",
-			"+75 Attack Range",
-			"res://assets/sprites/weapons/proca.png",
-			null,
-			player => player.AttackRange += 75.0f
-		),
-		new(
-			"swift_steps",
-			"MOBILITY",
-			"Swift Steps",
-			"Lightens your stride to dodge swarms and projectiles.",
-			"+40 Move Speed",
-			"res://assets/sprites/characters/player_sheet.png",
-			new Rect2(0, 0, 32, 32),
-			player => player.Speed += 40.0f
-		),
-		new(
-			"forest_vitality",
-			"VITALITY",
-			"Forest Vitality",
-			"Increases maximum health and immediately restores vitality.",
-			"+25 Max HP & Heal",
-			"res://assets/sprites/map/krzak.png",
-			null,
-			player =>
-			{
-				player.MaxHealth += 25.0f;
-				if (player.Health != null)
-				{
-					float targetHp = Mathf.Min(player.MaxHealth, player.Health.CurrentHealth + 25.0f);
-					player.Health.Initialize(player.MaxHealth, targetHp);
-					GameEvents.EmitPlayerHealthChanged(player.Health.CurrentHealth, player.Health.MaxHealth);
-				}
-			}
-		),
-		new(
-			"quick_recovery",
-			"VITALITY",
-			"Herbal Tonic",
-			"Mends wounds from battle using forest herbs.",
-			"Restore +40 HP",
-			"res://assets/sprites/map/krzak.png",
-			null,
-			player =>
-			{
-				if (player.Health != null)
-				{
-					player.Health.Heal(40.0f);
-					GameEvents.EmitPlayerHealthChanged(player.Health.CurrentHealth, player.Health.MaxHealth);
-				}
-			}
-		)
+		[UpgradeIds.Damage] = new("WEAPON", "res://assets/sprites/weapons/proca.png"),
+		[UpgradeIds.FireRate] = new("ATTACK SPEED", "res://assets/sprites/weapons/pocisk.png"),
+		[UpgradeIds.MoveSpeed] = new("MOBILITY", "res://assets/sprites/characters/player_sheet.png", new Rect2(0, 0, 32, 32)),
+		[UpgradeIds.MaxHealth] = new("VITALITY", "res://assets/sprites/map/krzak.png"),
+		[UpgradeIds.ProjectileSpeed] = new("PROJECTILE", "res://assets/sprites/weapons/pocisk.png"),
+		[UpgradeIds.PickupRadius] = new("UTILITY", "res://assets/sprites/map/krzak.png"),
 	};
 
 	[ExportGroup("UI References")]
@@ -140,7 +51,6 @@ public partial class LevelUpPopup : CanvasLayer
 
 	private readonly List<CardWidgets> _cardWidgets = new();
 	private readonly List<UpgradeDefinition> _currentChoices = new();
-	private readonly RandomNumberGenerator _rng = new();
 
 	private bool _isOpen;
 	private bool _isSelectionLocked;
@@ -152,7 +62,6 @@ public partial class LevelUpPopup : CanvasLayer
 	{
 		AddToGroup(GroupName);
 		ProcessMode = ProcessModeEnum.Always;
-		_rng.Randomize();
 
 		ResolveNodeReferences();
 		CollectCardWidgets();
@@ -199,9 +108,10 @@ public partial class LevelUpPopup : CanvasLayer
 	}
 
 	/// <summary>
-	/// Otwiera okno wyboru ulepszeń, losuje 3 karty i zatrzymuje czas w grze (Paused = true).
+	/// Otwiera okno wyboru ulepszeń, wyświetla przekazane opcje (lub losuje z UpgradeCatalog)
+	/// i zatrzymuje czas w grze (Paused = true).
 	/// </summary>
-	public void ShowLevelUp(int newLevel = 2)
+	public void ShowLevelUp(int newLevel = 2, UpgradeDefinition[] options = null)
 	{
 		if (_isOpen) return;
 
@@ -224,7 +134,11 @@ public partial class LevelUpPopup : CanvasLayer
 			_statusLabel.Text = "Keys [1] [2] [3] or Arrow Keys + Enter";
 		}
 
-		RollAndPopulateChoices();
+		UpgradeDefinition[] resolvedOptions = options != null && options.Length > 0
+			? options
+			: UpgradeCatalog.RollOptions(_cardWidgets.Count);
+
+		PopulateCards(resolvedOptions);
 
 		Visible = true;
 		PlayShowAnimation();
@@ -235,9 +149,9 @@ public partial class LevelUpPopup : CanvasLayer
 		}
 	}
 
-	private void OnPlayerLeveledUp(int newLevel)
+	private void OnPlayerLeveledUp(int newLevel, UpgradeDefinition[] options)
 	{
-		ShowLevelUp(newLevel);
+		ShowLevelUp(newLevel, options);
 	}
 
 	private void ResolveNodeReferences()
@@ -284,18 +198,14 @@ public partial class LevelUpPopup : CanvasLayer
 		}
 	}
 
-	private void RollAndPopulateChoices()
+	private void PopulateCards(UpgradeDefinition[] options)
 	{
 		_currentChoices.Clear();
-
-		var candidates = new List<UpgradeDefinition>(UpgradePool);
-		int count = Math.Min(_cardWidgets.Count, candidates.Count);
+		int count = Math.Min(_cardWidgets.Count, options?.Length ?? 0);
 
 		for (int i = 0; i < count; i++)
 		{
-			int pickIndex = _rng.RandiRange(0, candidates.Count - 1);
-			UpgradeDefinition chosen = candidates[pickIndex];
-			candidates.RemoveAt(pickIndex);
+			UpgradeDefinition chosen = options[i];
 			_currentChoices.Add(chosen);
 
 			ApplyCardData(_cardWidgets[i], chosen);
@@ -314,26 +224,51 @@ public partial class LevelUpPopup : CanvasLayer
 
 	private static void ApplyCardData(CardWidgets card, UpgradeDefinition data)
 	{
-		if (card.CategoryLabel != null) card.CategoryLabel.Text = data.Category;
-		if (card.TitleLabel != null) card.TitleLabel.Text = data.Title;
-		if (card.DescriptionLabel != null) card.DescriptionLabel.Text = data.Description;
-		if (card.DeltaLabel != null) card.DeltaLabel.Text = data.DeltaText;
+		VisualsByUpgradeId.TryGetValue(data.Id, out UpgradeVisuals visuals);
 
-		if (card.IconRect != null && ResourceLoader.Exists(data.IconPath))
+		if (card.CategoryLabel != null)
+			card.CategoryLabel.Text = visuals?.Category ?? "UPGRADE";
+
+		if (card.TitleLabel != null)
+			card.TitleLabel.Text = data.Name;
+
+		if (card.DescriptionLabel != null)
+			card.DescriptionLabel.Text = data.Description;
+
+		if (card.DeltaLabel != null)
+			card.DeltaLabel.Text = data.Description;
+
+		if (card.IconRect != null)
 		{
-			Texture2D baseTex = GD.Load<Texture2D>(data.IconPath);
-			if (data.AtlasRegion is Rect2 region && baseTex != null)
+			ApplyUpgradeIcon(card.IconRect, data, visuals);
+		}
+	}
+
+	private static void ApplyUpgradeIcon(TextureRect iconRect, UpgradeDefinition data, UpgradeVisuals visuals)
+	{
+		if (!string.IsNullOrEmpty(data.IconPath) && ResourceLoader.Exists(data.IconPath))
+		{
+			iconRect.Texture = GD.Load<Texture2D>(data.IconPath);
+			return;
+		}
+
+		if (visuals == null || !ResourceLoader.Exists(visuals.FallbackIconPath))
+		{
+			return;
+		}
+
+		Texture2D baseTex = GD.Load<Texture2D>(visuals.FallbackIconPath);
+		if (visuals.AtlasRegion is Rect2 region && baseTex != null)
+		{
+			iconRect.Texture = new AtlasTexture
 			{
-				card.IconRect.Texture = new AtlasTexture
-				{
-					Atlas = baseTex,
-					Region = region
-				};
-			}
-			else
-			{
-				card.IconRect.Texture = baseTex;
-			}
+				Atlas = baseTex,
+				Region = region
+			};
+		}
+		else
+		{
+			iconRect.Texture = baseTex;
 		}
 	}
 
@@ -382,10 +317,9 @@ public partial class LevelUpPopup : CanvasLayer
 			}
 		}
 
-		ApplyUpgradeToPlayer(chosen);
 		EmitSignal(SignalName.UpgradeSelected, chosen.Id);
-		GameEvents.EmitUpgradeSelected(chosen.Id);
-		GD.Print($"[LevelUpPopup] Wybrano ulepszenie: {chosen.Title} ({chosen.DeltaText})");
+		GameEvents.EmitUpgradeChosen(chosen.Id);
+		GD.Print($"[LevelUpPopup] Wybrano ulepszenie: {chosen.Name} ({chosen.Description})");
 
 		UnpauseTreeIfNeeded();
 
@@ -393,7 +327,7 @@ public partial class LevelUpPopup : CanvasLayer
 		{
 			if (_statusLabel != null)
 			{
-				_statusLabel.Text = $"Selected: {chosen.Title} ({chosen.DeltaText}) • Paused = {GetTree().Paused}";
+				_statusLabel.Text = $"Selected: {chosen.Name} • Paused = {GetTree().Paused}";
 			}
 
 			await ToSignal(GetTree().CreateTimer(0.85, processAlways: true), SceneTreeTimer.SignalName.Timeout);
@@ -418,14 +352,6 @@ public partial class LevelUpPopup : CanvasLayer
 		Visible = false;
 		_isOpen = false;
 		_isSelectionLocked = false;
-	}
-
-	private void ApplyUpgradeToPlayer(UpgradeDefinition upgrade)
-	{
-		if (GetTree().GetFirstNodeInGroup("player") is Player player && IsInstanceValid(player))
-		{
-			upgrade.ApplyEffect?.Invoke(player);
-		}
 	}
 
 	private void UnpauseTreeIfNeeded()

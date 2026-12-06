@@ -1,38 +1,72 @@
 [gd_scene format=3 uid="uid://dicid3hqqb4bj"]
 
-[ext_resource type="Texture2D" uid="uid://bcnlihtbq7t18" path="res://assets/icon.svg" id="1_0wfyh"]
+[ext_resource type="Texture2D" uid="uid://hia7mkui7t0n" path="res://assets/sprites/map/map.png" id="1_map"]
 [ext_resource type="PackedScene" uid="uid://crd5rh167pksw" path="res://scenes/entities/player.tscn" id="2_sugp2"]
+[ext_resource type="Texture2D" uid="uid://3gwoqjklxqnm" path="res://assets/sprites/map/krzak.png" id="3_bush"]
+[ext_resource type="Script" uid="uid://ub1s3ehp5yy" path="res://scripts/entities/EnemySpawner.cs" id="4_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/entities/enemy.tscn" id="5_enemy"]
+[ext_resource type="PackedScene" uid="uid://d3crcqmje8ywe" path="res://scenes/UI/HUD.tscn" id="6_hud"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_aob73"]
-size = Vector2(1281, 19)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(800, 80)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_u51vd"]
-size = Vector2(19.5, 765)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(80, 800)
 
 [node name="Main" type="Node2D" unique_id=1459103749]
+y_sort_enabled = true
 
-[node name="Icon" type="Sprite2D" parent="." unique_id=1273894000]
-position = Vector2(574, 311)
-scale = Vector2(2.4648435, 1.1953125)
-texture = ExtResource("1_0wfyh")
+[node name="Map" type="Sprite2D" parent="." unique_id=1273894000]
+z_index = -1
+texture_filter = 1
+scale = Vector2(4, 4)
+texture = ExtResource("1_map")
+centered = false
 
 [node name="Player" parent="." unique_id=122559061 instance=ExtResource("2_sugp2")]
-position = Vector2(575, 315)
+position = Vector2(400, 400)
+
+[node name="Camera2D" parent="Player" index="2"]
+limit_right = 800
+limit_bottom = 800
+
+[node name="Bush1" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(230, 240)
+scale = Vector2(2, 2)
+texture = ExtResource("3_bush")
+offset = Vector2(0, -14)
+
+[node name="Bush2" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(560, 520)
+scale = Vector2(2, 2)
+texture = ExtResource("3_bush")
+offset = Vector2(0, -14)
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=428917463]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls" unique_id=444949475]
-position = Vector2(593, -10)
-shape = SubResource("RectangleShape2D_aob73")
+[node name="TopWall" type="CollisionShape2D" parent="Walls" unique_id=444949475]
+position = Vector2(400, 40)
+shape = SubResource("RectangleShape2D_wall_h")
 
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="Walls" unique_id=1881855887]
-position = Vector2(589, 658)
-shape = SubResource("RectangleShape2D_aob73")
+[node name="BottomWall" type="CollisionShape2D" parent="Walls" unique_id=1881855887]
+position = Vector2(400, 760)
+shape = SubResource("RectangleShape2D_wall_h")
 
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="Walls" unique_id=1974678976]
-position = Vector2(1161.25, 331)
-shape = SubResource("RectangleShape2D_u51vd")
+[node name="LeftWall" type="CollisionShape2D" parent="Walls" unique_id=1974678976]
+position = Vector2(40, 400)
+shape = SubResource("RectangleShape2D_wall_v")
 
-[node name="CollisionShape2D4" type="CollisionShape2D" parent="Walls" unique_id=2069976834]
-position = Vector2(-10, 324)
-shape = SubResource("RectangleShape2D_u51vd")
+[node name="RightWall" type="CollisionShape2D" parent="Walls" unique_id=2069976834]
+position = Vector2(760, 400)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="EnemySpawner" type="Node2D" parent="." unique_id=2108410217]
+script = ExtResource("4_spawner")
+EnemyScene = ExtResource("5_enemy")
+ArenaBounds = Rect2(80, 80, 640, 640)
+
+[node name="GameUI" parent="." unique_id=1838400115 instance=ExtResource("6_hud")]
+
+[editable path="Player"]

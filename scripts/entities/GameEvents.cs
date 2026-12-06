@@ -1,4 +1,5 @@
 using System;
+using BulletNieHeaven.Entities.Upgrades;
 using Godot;
 
 namespace BulletNieHeaven.Entities;
@@ -34,16 +35,37 @@ public static class GameEvents
 	public static event Action<Vector2> OnEnemyDied;
 
 	/// <summary>
-	/// Zdarzenie wywoływane przy awansie gracza na wyższy poziom.
-	/// Parametr: nowy numer poziomu gracza.
+	/// Zdarzenie wywoływane, gdy spawner fal przechodzi na kolejny poziom trudności (co pełną minutę gry).
+	/// Parametr: numer minuty gry (0 na starcie).
 	/// </summary>
-	public static event Action<int> OnPlayerLeveledUp;
+	public static event Action<int> OnDifficultyIncreased;
 
 	/// <summary>
-	/// Zdarzenie wywoływane po wybraniu ulepszenia przez gracza.
-	/// Parametr: identyfikator wybranego ulepszenia.
+	/// Zdarzenie wywoływane przy każdej zmianie doświadczenia gracza (zebranie XP, awans).
+	/// Parametry: aktualne XP w bieżącym poziomie (currentXp), XP wymagane do awansu (requiredXp),
+	/// aktualny poziom gracza (level).
 	/// </summary>
-	public static event Action<string> OnUpgradeSelected;
+	public static event Action<int, int, int> OnXpChanged;
+
+	/// <summary>
+	/// Zdarzenie wywoływane w momencie awansu gracza na kolejny poziom.
+	/// Parametry: nowy poziom (newLevel), 3 ulepszenia do wyboru (options).
+	/// GameManager pauzuje grę, a UI wyświetla karty wyboru.
+	/// </summary>
+	public static event Action<int, UpgradeDefinition[]> OnPlayerLeveledUp;
+
+	/// <summary>
+	/// Zdarzenie wywoływane po wybraniu ulepszenia przez gracza (kliknięcie karty w UI).
+	/// Parametr: identyfikator ulepszenia (upgradeId), jeden z UpgradeIds.
+	/// GameManager wznawia grę, a gracz aplikuje modyfikator.
+	/// </summary>
+	public static event Action<string> OnUpgradeChosen;
+
+	/// <summary>
+	/// Zdarzenie wywoływane po zakończeniu podejścia (po śmierci gracza i policzeniu wyniku).
+	/// Parametr: podsumowanie podejścia (RunResult).
+	/// </summary>
+	public static event Action<RunResult> OnRunEnded;
 
 	/// <summary>
 	/// Emituje zdarzenie otrzymania obrażeń przez gracza.
@@ -79,18 +101,42 @@ public static class GameEvents
 	}
 
 	/// <summary>
-	/// Emituje zdarzenie awansu na wyższy poziom (np. otwarcie ekranu wyboru ulepszeń).
+	/// Emituje zdarzenie wzrostu poziomu trudności (np. pod kątem komunikatu w HUD).
 	/// </summary>
-	public static void EmitPlayerLeveledUp(int newLevel)
+	public static void EmitDifficultyIncreased(int minute)
 	{
-		OnPlayerLeveledUp?.Invoke(newLevel);
+		OnDifficultyIncreased?.Invoke(minute);
 	}
 
 	/// <summary>
-	/// Emituje zdarzenie wyboru ulepszenia przez gracza.
+	/// Emituje zdarzenie zmiany doświadczenia gracza (np. pod kątem paska XP w HUD).
 	/// </summary>
-	public static void EmitUpgradeSelected(string upgradeId)
+	public static void EmitXpChanged(int currentXp, int requiredXp, int level)
 	{
-		OnUpgradeSelected?.Invoke(upgradeId);
+		OnXpChanged?.Invoke(currentXp, requiredXp, level);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie awansu gracza wraz z 3 ulepszeniami do wyboru.
+	/// </summary>
+	public static void EmitPlayerLeveledUp(int newLevel, UpgradeDefinition[] options)
+	{
+		OnPlayerLeveledUp?.Invoke(newLevel, options);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie wyboru ulepszenia. Wywołuje je UI po kliknięciu karty.
+	/// </summary>
+	public static void EmitUpgradeChosen(string upgradeId)
+	{
+		OnUpgradeChosen?.Invoke(upgradeId);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie końca podejścia z jego podsumowaniem.
+	/// </summary>
+	public static void EmitRunEnded(RunResult result)
+	{
+		OnRunEnded?.Invoke(result);
 	}
 }

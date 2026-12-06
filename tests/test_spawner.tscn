@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/TestSpawner.cs" id="1_test"]
+[ext_resource type="PackedScene" uid="uid://crd5rh167pksw" path="res://scenes/entities/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/entities/EnemySpawner.cs" id="3_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/entities/enemy.tscn" id="4_enemy"]
+[ext_resource type="PackedScene" uid="uid://d3crcqmje8ywe" path="res://scenes/UI/HUD.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/entities/XpDropper.cs" id="6_dropper"]
+[ext_resource type="Script" path="res://scripts/entities/GameManager.cs" id="7_manager"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(1280, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(20, 720)
+
+[node name="TestSpawner" type="Node2D"]
+script = ExtResource("1_test")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.12, 0.13, 0.16, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Top" type="CollisionShape2D" parent="Walls"]
+position = Vector2(576, -10)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls"]
+position = Vector2(576, 658)
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(-10, 324)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(1162, 324)
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(576, 324)
+
+[node name="EnemySpawner" type="Node2D" parent="."]
+script = ExtResource("3_spawner")
+EnemyScene = ExtResource("4_enemy")
+
+[node name="XpDropper" type="Node" parent="."]
+script = ExtResource("6_dropper")
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("7_manager")
+
+[node name="GameUI" parent="." instance=ExtResource("5_hud")]
+
+[node name="Instructions" type="CanvasLayer" parent="."]
+
+[node name="StatusLabel" type="Label" parent="Instructions"]
+offset_left = 12.0
+offset_top = 520.0
+offset_right = 900.0
+offset_bottom = 580.0
+theme_override_font_sizes/font_size = 13
+text = "Status spawnera"
+
+[node name="InfoLabel" type="Label" parent="Instructions"]
+offset_left = 12.0
+offset_top = 590.0
+offset_right = 900.0
+offset_bottom = 640.0
+theme_override_font_sizes/font_size = 13
+text = "TEST SCRUM-36: Spawner fal i skalowanie trudności
+• Wrogowie pojawiają się za krawędzią ekranu i idą do gracza | T: przeskok o minutę gry
+• Sprint 4: kryształki XP, awans (1/2/3 wybór ulepszenia), koniec gry z wynikiem (R od nowa)"
+
+[node name="XpLabel" type="Label" parent="Instructions"]
+offset_left = 12.0
+offset_top = 485.0
+offset_right = 1140.0
+offset_bottom = 512.0
+theme_override_font_sizes/font_size = 16
+text = "Poziom 1   XP 0/5"

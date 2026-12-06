@@ -1,61 +1,150 @@
 using Godot;
 using BulletNieHeaven.Entities;
-using RogueGame.UI;
+using BulletNieHeaven.Entities.Upgrades;
 
 namespace BulletNieHeaven.Tests;
 
 /// <summary>
 /// Kontroler sceny testowej walki (tests/test_combat.tscn).
-/// Odpowiada za integrację szyny zdarzeń GameEvents z instancją HUD w środowisku testowym,
-/// bez konieczności modyfikowania oryginalnych plików UI.
+/// HUD (GameUI) od SCRUM-66 sam subskrybuje GameEvents.OnPlayerHealthChanged,
+/// więc kontroler tylko loguje zdarzenia mechaniki, nie dublując aktualizacji UI.
+/// Od sprintu 4 zastępuje też okno wyboru ulepszeń (robi je Kiril w SCRUM-82):
+/// po awansie klawisze 1/2/3 wybierają ulepszenie, a z AutoPickUpgrade wybór dzieje się sam.
 /// </summary>
 public partial class TestCombat : Node2D
 {
-	private GameUI _gameUI;
-	private ProgressBar _healthBar;
-	private Label _healthLabel;
+	/// <summary>
+	/// Czy po awansie automatycznie wybrać pierwsze ulepszenie (do testów bez klawiatury).
+	/// </summary>
+	[Export]
+	public bool AutoPickUpgrade { get; set; } = false;
+
+	/// <summary>
+	/// Po ilu sekundach (czasu rzeczywistego) nastąpi automatyczny wybór.
+	/// </summary>
+	[Export]
+	public float AutoPickDelay { get; set; } = 1.0f;
+
+	private UpgradeDefinition[] _pendingOptions;
+	private float _autoPickTimer;
+	private Label _xpLabel;
 
 	public override void _Ready()
 	{
-		_gameUI = GetNodeOrNull<GameUI>("GameUI");
+		// Kontroler działa także podczas pauzy na wybór ulepszenia.
+		ProcessMode = ProcessModeEnum.Always;
+		_xpLabel = GetNodeOrNull<Label>("Instructions/XpLabel");
 
-		if (_gameUI != null)
-		{
-			_healthBar = _gameUI.FindChild("HealthBar", true, false) as ProgressBar;
-			_healthLabel = _gameUI.FindChild("HealthLabel", true, false) as Label;
-
-			// Usunięcie jednolitego czerwonego modulate w scenie testowej, aby pasek był czytelny
-			if (_healthBar != null)
-			{
-				_healthBar.Modulate = Colors.White;
-			}
-		}
-
-		// Podpięcie szyny zdarzeń mechaniki do widoku testowego
 		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
+		GameEvents.OnPlayerDied += OnPlayerDied;
+		GameEvents.OnEnemyDied += OnEnemyDied;
+		GameEvents.OnXpChanged += OnXpChanged;
+		GameEvents.OnPlayerLeveledUp += OnPlayerLeveledUp;
+		GameEvents.OnRunEnded += OnRunEnded;
 	}
 
 	public override void _ExitTree()
 	{
 		GameEvents.OnPlayerHealthChanged -= OnPlayerHealthChanged;
+		GameEvents.OnPlayerDied -= OnPlayerDied;
+		GameEvents.OnEnemyDied -= OnEnemyDied;
+		GameEvents.OnXpChanged -= OnXpChanged;
+		GameEvents.OnPlayerLeveledUp -= OnPlayerLeveledUp;
+		GameEvents.OnRunEnded -= OnRunEnded;
 	}
 
-	/// <summary>
-	/// Aktualizuje widok HUD w teście po otrzymaniu obrażeń przez gracza.
-	/// </summary>
+	public override void _Process(double delta)
+	{
+		if (_pendingOptions == null || !AutoPickUpgrade)
+		{
+			return;
+		}
+
+		_autoPickTimer -= (float)delta;
+		if (_autoPickTimer <= 0.0f)
+		{
+			PickOption(0);
+		}
+	}
+
+	public override void _UnhandledInput(InputEvent @event)
+	{
+		if (_pendingOptions == null || @event is not InputEventKey { Pressed: true, Echo: false } key)
+		{
+			return;
+		}
+
+		int index = key.Keycode switch
+		{
+			Key.Key1 => 0,
+			Key.Key2 => 1,
+			Key.Key3 => 2,
+			_ => -1,
+		};
+
+		if (index >= 0)
+		{
+			PickOption(index);
+		}
+	}
+
+	private void PickOption(int index)
+	{
+		if (_pendingOptions == null || index >= _pendingOptions.Length)
+		{
+			return;
+		}
+
+		UpgradeDefinition chosen = _pendingOptions[index];
+		_pendingOptions = null;
+		GD.Print($"[TestCombat] Wybrano ulepszenie: {chosen}");
+		GameEvents.EmitUpgradeChosen(chosen.Id);
+	}
+
 	private void OnPlayerHealthChanged(float currentHealth, float maxHealth)
 	{
-		if (_gameUI != null)
+		GD.Print($"[TestCombat] Zdarzenie HP gracza: {currentHealth}/{maxHealth}");
+	}
+
+	private void OnPlayerDied()
+	{
+		GD.Print("[TestCombat] Zdarzenie: gracz zginął");
+	}
+
+	private void OnEnemyDied(Vector2 position)
+	{
+		GD.Print($"[TestCombat] Zdarzenie: wróg pokonany przy {position.Round()}");
+	}
+
+	private void OnXpChanged(int currentXp, int requiredXp, int level)
+	{
+		GD.Print($"[TestCombat] Zdarzenie XP: {currentXp}/{requiredXp}, poziom {level}");
+		if (_xpLabel != null)
 		{
-			// Wywołanie publicznej metody z UI Kirila
-			_gameUI.UpdateHealth(currentHealth);
+			_xpLabel.Text = $"Poziom {level}   XP {currentXp}/{requiredXp}";
+		}
+	}
+
+	private void OnPlayerLeveledUp(int newLevel, UpgradeDefinition[] options)
+	{
+		_pendingOptions = options;
+		_autoPickTimer = AutoPickDelay;
+
+		GD.Print($"[TestCombat] Zdarzenie: awans na poziom {newLevel}, pauza={GetTree().Paused}. Wybierz 1/2/3:");
+		for (int i = 0; i < options.Length; i++)
+		{
+			GD.Print($"[TestCombat]   {i + 1}. {options[i].Name}: {options[i].Description} ({options[i].IconPath})");
 		}
 
-		if (_healthLabel != null)
+		if (_xpLabel != null)
 		{
-			_healthLabel.Text = $"HP: {Mathf.RoundToInt(currentHealth)}/{Mathf.RoundToInt(maxHealth)}";
+			_xpLabel.Text = $"AWANS na poziom {newLevel}! Wybierz: " +
+							string.Join("  ", System.Linq.Enumerable.Select(options, (o, i) => $"[{i + 1}] {o.Name}"));
 		}
+	}
 
-		GD.Print($"[TestCombat] Zdarzenie HP -> HUD zaktualizowany na: {currentHealth}/{maxHealth}");
+	private void OnRunEnded(RunResult result)
+	{
+		GD.Print($"[TestCombat] Zdarzenie: koniec podejścia {result}");
 	}
 }

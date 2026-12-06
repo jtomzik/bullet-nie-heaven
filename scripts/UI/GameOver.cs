@@ -54,6 +54,7 @@ public partial class GameOver : CanvasLayer
 
 		GameEvents.OnEnemyDied += OnEnemyDied;
 		GameEvents.OnPlayerDied += OnPlayerDied;
+		GameEvents.OnRunEnded += OnRunEnded;
 
 		_isStandalonePreview = GetTree().CurrentScene == this;
 		if (_isStandalonePreview)
@@ -78,6 +79,7 @@ public partial class GameOver : CanvasLayer
 	{
 		GameEvents.OnEnemyDied -= OnEnemyDied;
 		GameEvents.OnPlayerDied -= OnPlayerDied;
+		GameEvents.OnRunEnded -= OnRunEnded;
 
 		if (_didPauseTree && IsInsideTree())
 		{
@@ -115,7 +117,7 @@ public partial class GameOver : CanvasLayer
 		}
 		else if (_saveStatusLabel != null)
 		{
-			_saveStatusLabel.Text = _isStandalonePreview ? "Preview mode" : string.Empty;
+			_saveStatusLabel.Text = _isStandalonePreview ? "Preview mode" : "Score recorded";
 		}
 	}
 
@@ -177,7 +179,14 @@ public partial class GameOver : CanvasLayer
 
 	private void OnPlayerDied()
 	{
+		if (GameManager.Instance != null) return;
 		ShowGameOver(_trackedSurvivalTime, _trackedKills, saveScore: true);
+	}
+
+	private void OnRunEnded(RunResult result)
+	{
+		if (result == null) return;
+		ShowGameOver(result.SurvivalTime, result.Kills, saveScore: false);
 	}
 
 	private void UpdateStatsDisplay(float survivalSeconds, int enemiesKilled)
