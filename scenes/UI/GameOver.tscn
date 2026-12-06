@@ -1,0 +1,361 @@
+[gd_scene format=3 uid="uid://c8gameov3r1ui"]
+
+[ext_resource type="Script" path="res://scripts/UI/GameOver.cs" id="1_gameover"]
+[ext_resource type="Theme" path="res://assets/themes/MenuTheme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://dlt6mfk4qasff" path="res://assets/sprites/characters/player_sheet.png" id="3_player"]
+[ext_resource type="Texture2D" uid="uid://3gwoqjklxqnm" path="res://assets/sprites/map/krzak.png" id="4_krzak"]
+[ext_resource type="Texture2D" uid="uid://c6v2vwpml3t2j" path="res://assets/sprites/weapons/pocisk.png" id="5_pocisk"]
+
+[sub_resource type="Gradient" id="Gradient_crimson_vignette"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(0.14, 0.03, 0.04, 0.2, 0.08, 0.02, 0.03, 0.65, 0.03, 0.01, 0.015, 0.94)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_crimson_vignette"]
+gradient = SubResource("Gradient_crimson_vignette")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fallen_player"]
+atlas = ExtResource("3_player")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gameover_panel"]
+content_margin_left = 26.0
+content_margin_top = 24.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+bg_color = Color(0.1, 0.075, 0.085, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.58, 0.24, 0.24, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 22
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_retry_normal"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.36, 0.14, 0.15, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.84, 0.36, 0.32, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.75, 0.2, 0.2, 0.25)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_retry_hover"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.46, 0.18, 0.18, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.95, 0.76, 0.36, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.95, 0.76, 0.36, 0.28)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_retry_pressed"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.28, 0.1, 0.11, 0.98)
+border_width_left = 2
+border_width_top = 3
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.62, 0.26, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="GameOver" type="CanvasLayer" node_paths=PackedStringArray("_rootControl", "_summaryPanel", "_titleLabel", "_survivalTimeValue", "_killsValue", "_bestScoreValue", "_saveStatusLabel", "_restartButton", "_mainMenuButton", "_exitButton")]
+layer = 10
+process_mode = 3
+script = ExtResource("1_gameover")
+_rootControl = NodePath("RootControl")
+_summaryPanel = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel")
+_titleLabel = NodePath("RootControl/CenterContainer/MainVBox/HeaderBlock/Title")
+_survivalTimeValue = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/TimeRow/SurvivalTimeValue")
+_killsValue = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/KillsRow/KillsValue")
+_bestScoreValue = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/BestRow/BestScoreValue")
+_saveStatusLabel = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/SaveStatusLabel")
+_restartButton = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/ButtonsVBox/ButtonRestart")
+_mainMenuButton = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/ButtonsVBox/ButtonMainMenu")
+_exitButton = NodePath("RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/ButtonsVBox/ButtonExit")
+
+[node name="RootControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="DimBackdrop" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.02, 0.025, 0.8)
+
+[node name="Vignette" type="TextureRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_crimson_vignette")
+expand_mode = 1
+
+[node name="EmberParticles" type="CPUParticles2D" parent="RootControl"]
+position = Vector2(576, 610)
+amount = 24
+lifetime = 5.0
+preprocess = 1.5
+emission_shape = 3
+emission_rect_extents = Vector2(600, 80)
+direction = Vector2(0, -1)
+spread = 32.0
+gravity = Vector2(0, -4)
+initial_velocity_min = 10.0
+initial_velocity_max = 26.0
+scale_amount_min = 2.0
+scale_amount_max = 4.5
+color = Color(0.88, 0.3, 0.22, 0.45)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="RootControl/CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="HeaderBlock" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="KickerLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.56, 0.5, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "THE FOREST CLAIMS ANOTHER"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.3, 0.28, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_colors/font_outline_color = Color(0.08, 0.02, 0.03, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 9
+theme_override_constants/shadow_outline_size = 6
+theme_override_font_sizes/font_size = 58
+text = "YOU DIED"
+horizontal_alignment = 1
+
+[node name="FallenShowcase" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BushLeft" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/HeaderBlock/FallenShowcase"]
+texture_filter = 1
+modulate = Color(0.65, 0.5, 0.5, 0.85)
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 8
+texture = ExtResource("4_krzak")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BulletLeft" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/HeaderBlock/FallenShowcase"]
+texture_filter = 1
+modulate = Color(0.7, 0.45, 0.45, 0.8)
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_pocisk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FallenPlayer" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/HeaderBlock/FallenShowcase"]
+texture_filter = 1
+modulate = Color(0.55, 0.48, 0.5, 0.9)
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("AtlasTexture_fallen_player")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BulletRight" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/HeaderBlock/FallenShowcase"]
+texture_filter = 1
+modulate = Color(0.7, 0.45, 0.45, 0.8)
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_pocisk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BushRight" type="TextureRect" parent="RootControl/CenterContainer/MainVBox/HeaderBlock/FallenShowcase"]
+texture_filter = 1
+modulate = Color(0.65, 0.5, 0.5, 0.85)
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 8
+texture = ExtResource("4_krzak")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="SummaryPanel" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_gameover_panel")
+
+[node name="ContentVBox" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox/SummaryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StatsHeader" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.72, 0.34, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "RUN SUMMARY"
+horizontal_alignment = 1
+
+[node name="StatsGrid" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TimeRow" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid"]
+layout_mode = 2
+
+[node name="TimeLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/TimeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 0.95)
+theme_override_font_sizes/font_size = 17
+text = "Time Survived"
+
+[node name="SurvivalTimeValue" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/TimeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.62, 1)
+theme_override_font_sizes/font_size = 18
+text = "00:00"
+horizontal_alignment = 2
+
+[node name="KillsRow" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid"]
+layout_mode = 2
+
+[node name="KillsLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/KillsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.8, 0.78, 0.74, 0.95)
+theme_override_font_sizes/font_size = 17
+text = "Enemies Defeated"
+
+[node name="KillsValue" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/KillsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.62, 1)
+theme_override_font_sizes/font_size = 18
+text = "0"
+horizontal_alignment = 2
+
+[node name="BestRow" type="HBoxContainer" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid"]
+layout_mode = 2
+
+[node name="BestLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/BestRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.72, 0.68, 0.85)
+theme_override_font_sizes/font_size = 15
+text = "Personal Best"
+
+[node name="BestScoreValue" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/StatsGrid/BestRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.82, 0.56, 0.95)
+theme_override_font_sizes/font_size = 15
+text = "--:--"
+horizontal_alignment = 2
+
+[node name="SaveStatusLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.64, 0.64, 0.85)
+theme_override_font_sizes/font_size = 13
+text = ""
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox"]
+layout_mode = 2
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ButtonRestart" type="Button" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonExit")
+focus_neighbor_bottom = NodePath("../ButtonMainMenu")
+theme_override_colors/font_color = Color(0.98, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_retry_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_retry_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_retry_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_retry_hover")
+text = "TRY AGAIN"
+
+[node name="ButtonMainMenu" type="Button" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonRestart")
+focus_neighbor_bottom = NodePath("../ButtonExit")
+text = "MAIN MENU"
+
+[node name="ButtonExit" type="Button" parent="RootControl/CenterContainer/MainVBox/SummaryPanel/ContentVBox/ButtonsVBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonMainMenu")
+focus_neighbor_bottom = NodePath("../ButtonRestart")
+text = "EXIT GAME"

@@ -18,8 +18,11 @@ public partial class GameUI : CanvasLayer
 	[ExportGroup("Settings")]
 	[Export] private float _maxHealth = 100f;
 	[Export] private float _currentHealth = 100f;
+	[Export(PropertyHint.File, "*.tscn")] private string _gameOverScenePath = "res://scenes/UI/GameOver.tscn";
 
 	private float _elapsedTime = 0f;
+	private int _enemiesKilled = 0;
+	private bool _isGameOver = false;
 
 	public override void _Ready()
 	{
@@ -35,14 +38,18 @@ public partial class GameUI : CanvasLayer
 		}
 		UpdateHealthText();
 
-		// Subskrypcja na globalne zdarzenie zmiany punktów życia gracza
+		// Subskrypcja na globalne zdarzenia rozgrywki
 		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
+		GameEvents.OnEnemyDied += OnEnemyDied;
+		GameEvents.OnPlayerDied += OnPlayerDied;
 	}
 
 	public override void _ExitTree()
 	{
 		// Odpięcie subskrypcji przy usuwaniu węzła, zapobiega wyciekom pamięci
 		GameEvents.OnPlayerHealthChanged -= OnPlayerHealthChanged;
+		GameEvents.OnEnemyDied -= OnEnemyDied;
+		GameEvents.OnPlayerDied -= OnPlayerDied;
 	}
 
 	private void OnPlayerHealthChanged(float currentHealth, float maxHealth)
@@ -51,8 +58,42 @@ public partial class GameUI : CanvasLayer
 		UpdateHealth(currentHealth);
 	}
 
+	private void OnEnemyDied(Vector2 _)
+	{
+		if (!_isGameOver)
+		{
+			_enemiesKilled++;
+		}
+	}
+
+	private void OnPlayerDied()
+	{
+		if (_isGameOver) return;
+		_isGameOver = true;
+
+		if (GetTree().GetFirstNodeInGroup(GameOver.GroupName) != null)
+		{
+			return;
+		}
+
+		if (string.IsNullOrWhiteSpace(_gameOverScenePath) || !ResourceLoader.Exists(_gameOverScenePath))
+		{
+			return;
+		}
+
+		PackedScene packed = GD.Load<PackedScene>(_gameOverScenePath);
+		if (packed?.Instantiate() is GameOver gameOver)
+		{
+			Node targetParent = GetTree().CurrentScene ?? GetParent();
+			targetParent?.AddChild(gameOver);
+			gameOver.ShowGameOver(_elapsedTime, _enemiesKilled, saveScore: true);
+		}
+	}
+
 	public override void _Process(double delta)
 	{
+		if (_isGameOver) return;
+
 		// Aktualizacja timera
 		_elapsedTime += (float)delta;
 		UpdateTimerDisplay(_elapsedTime);
