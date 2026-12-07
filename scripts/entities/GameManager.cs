@@ -117,8 +117,9 @@ public partial class GameManager : Node
 			_trackedPlayer = player;
 			BeginRun();
 		}
-		// Gracz zniknął w trakcie gry (zmiana sceny na menu): wracamy do stanu menu.
-		else if (player == null && State is GameState.Playing or GameState.Paused)
+		// Gracz zniknął (zmiana sceny na menu, także przyciskiem „Menu” z ekranu końca gry,
+		// który nie woła ReturnToMenu): zdejmujemy pauzę i wracamy do stanu menu.
+		else if (player == null && State is GameState.Playing or GameState.Paused or GameState.GameOver)
 		{
 			_trackedPlayer = null;
 			SetPaused(false);
