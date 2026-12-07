@@ -1,15 +1,112 @@
 [gd_scene format=3 uid="uid://bd84x3d6so2wr"]
 
 [ext_resource type="Script" uid="uid://dqjhjtg77r6y3" path="res://scripts/UI/MainMenu.cs" id="1_11hie"]
+[ext_resource type="Theme" path="res://assets/themes/MenuTheme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://hia7mkui7t0n" path="res://assets/sprites/map/map.png" id="3_map"]
+[ext_resource type="Texture2D" uid="uid://dlt6mfk4qasff" path="res://assets/sprites/characters/player_sheet.png" id="4_player"]
+[ext_resource type="Texture2D" uid="uid://b3a7q10o5hyco" path="res://assets/sprites/weapons/proca.png" id="5_proca"]
+[ext_resource type="Texture2D" uid="uid://c6v2vwpml3t2j" path="res://assets/sprites/weapons/pocisk.png" id="6_pocisk"]
+[ext_resource type="Texture2D" uid="uid://3gwoqjklxqnm" path="res://assets/sprites/map/krzak.png" id="7_krzak"]
 
-[node name="MainMenu" type="Control" unique_id=548158138]
+[sub_resource type="Gradient" id="Gradient_vignette"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.05, 0.07, 0.07, 0.45, 0.05, 0.06, 0.07, 0.72, 0.03, 0.04, 0.05, 0.94)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vignette"]
+gradient = SubResource("Gradient_vignette")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_player_idle"]
+atlas = ExtResource("4_player")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_start_normal"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.18, 0.34, 0.21, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.56, 0.78, 0.41, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.35, 0.65, 0.3, 0.25)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_start_hover"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.24, 0.44, 0.26, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.95, 0.78, 0.36, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.95, 0.78, 0.36, 0.3)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_start_pressed"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.14, 0.26, 0.16, 0.98)
+border_width_left = 2
+border_width_top = 3
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.66, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MainMenu" type="Control" unique_id=548158138 node_paths=PackedStringArray("_startButton", "_leaderboardButton", "_optionsButton", "_exitButton", "_titleLabel", "_playerPreview", "_statusLabel", "_optionsOverlay", "_leaderboardOverlay", "_masterVolumeSlider", "_volumeValueLabel", "_muteCheck", "_fullscreenCheck", "_vsyncCheck", "_optionsBackButton", "_leaderboardSourceLabel", "_scoresList", "_refreshScoresButton", "_leaderboardBackButton", "_fadeOverlay", "_toastLabel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_11hie")
+_startButton = NodePath("CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonStart")
+_leaderboardButton = NodePath("CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonLeaderboard")
+_optionsButton = NodePath("CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonOptions")
+_exitButton = NodePath("CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonExit")
+_titleLabel = NodePath("CenterContainer/MainVBox/TitleBlock/Title")
+_playerPreview = NodePath("CenterContainer/MainVBox/TitleBlock/HeroShowcase/PlayerPreview")
+_statusLabel = NodePath("FooterMargin/FooterRow/StatusLabel")
+_optionsOverlay = NodePath("OptionsOverlay")
+_leaderboardOverlay = NodePath("LeaderboardOverlay")
+_masterVolumeSlider = NodePath("OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow/MasterVolumeSlider")
+_volumeValueLabel = NodePath("OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow/VolumeValueLabel")
+_muteCheck = NodePath("OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/MuteCheck")
+_fullscreenCheck = NodePath("OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/FullscreenCheck")
+_vsyncCheck = NodePath("OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VsyncCheck")
+_optionsBackButton = NodePath("OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/ButtonOptionsBack")
+_leaderboardSourceLabel = NodePath("LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox/LeaderboardSourceLabel")
+_scoresList = NodePath("LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox/ScoresScroll/ScoresList")
+_refreshScoresButton = NodePath("LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox/ActionsRow/ButtonRefreshScores")
+_leaderboardBackButton = NodePath("LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox/ActionsRow/ButtonLeaderboardBack")
+_fadeOverlay = NodePath("FadeOverlay")
+_toastLabel = NodePath("ToastLabel")
 
 [node name="Background" type="ColorRect" parent="." unique_id=139014629]
 layout_mode = 1
@@ -18,7 +115,48 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.46229059, 0.46229059, 0.46229059, 1)
+color = Color(0.045, 0.055, 0.06, 1)
+
+[node name="MapBackdrop" type="TextureRect" parent="." unique_id=1901123401]
+texture_filter = 1
+modulate = Color(0.45, 0.5, 0.45, 0.35)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_map")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Vignette" type="TextureRect" parent="." unique_id=1901123402]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_vignette")
+expand_mode = 1
+
+[node name="AmbientSpores" type="CPUParticles2D" parent="." unique_id=1901123403]
+position = Vector2(576, 600)
+amount = 28
+lifetime = 5.5
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(620, 100)
+direction = Vector2(0, -1)
+spread = 28.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 12.0
+initial_velocity_max = 28.0
+scale_amount_min = 2.0
+scale_amount_max = 5.0
+color = Color(0.92, 0.78, 0.38, 0.45)
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1652123722]
 layout_mode = 1
@@ -28,37 +166,351 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MenuContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1988066499]
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer" unique_id=1901123404]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="TitleBlock" type="VBoxContainer" parent="CenterContainer/MainVBox" unique_id=1901123405]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="KickerLabel" type="Label" parent="CenterContainer/MainVBox/TitleBlock" unique_id=1901123406]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.78, 0.56, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "FOREST ARENA SURVIVAL"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="CenterContainer/MainVBox/TitleBlock" unique_id=171810460]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 9
+theme_override_constants/shadow_outline_size = 6
+theme_override_font_sizes/font_size = 54
+text = "BULLET NIE HEAVEN"
+horizontal_alignment = 1
+
+[node name="HeroShowcase" type="HBoxContainer" parent="CenterContainer/MainVBox/TitleBlock" unique_id=1901123407]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BushLeft" type="TextureRect" parent="CenterContainer/MainVBox/TitleBlock/HeroShowcase" unique_id=1901123408]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 8
+texture = ExtResource("7_krzak")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BulletLeft" type="TextureRect" parent="CenterContainer/MainVBox/TitleBlock/HeroShowcase" unique_id=1901123409]
+texture_filter = 1
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("6_pocisk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerPreview" type="TextureRect" parent="CenterContainer/MainVBox/TitleBlock/HeroShowcase" unique_id=1901123410]
+texture_filter = 1
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+texture = SubResource("AtlasTexture_player_idle")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponPreview" type="TextureRect" parent="CenterContainer/MainVBox/TitleBlock/HeroShowcase" unique_id=1901123411]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_proca")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BushRight" type="TextureRect" parent="CenterContainer/MainVBox/TitleBlock/HeroShowcase" unique_id=1901123412]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 8
+texture = ExtResource("7_krzak")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="MenuPanel" type="PanelContainer" parent="CenterContainer/MainVBox" unique_id=1901123413]
+custom_minimum_size = Vector2(350, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="MenuContainer" type="VBoxContainer" parent="CenterContainer/MainVBox/MenuPanel" unique_id=1988066499]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ButtonStart" type="Button" parent="CenterContainer/MainVBox/MenuPanel/MenuContainer" unique_id=1530457398]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonExit")
+focus_neighbor_bottom = NodePath("../ButtonLeaderboard")
+theme_override_colors/font_color = Color(0.97, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_start_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_start_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_start_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_start_hover")
+text = "PLAY"
+
+[node name="ButtonLeaderboard" type="Button" parent="CenterContainer/MainVBox/MenuPanel/MenuContainer" unique_id=1901123414]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonStart")
+focus_neighbor_bottom = NodePath("../ButtonOptions")
+text = "LEADERBOARD"
+
+[node name="ButtonOptions" type="Button" parent="CenterContainer/MainVBox/MenuPanel/MenuContainer" unique_id=116957846]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonLeaderboard")
+focus_neighbor_bottom = NodePath("../ButtonExit")
+text = "OPTIONS"
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/MainVBox/MenuPanel/MenuContainer" unique_id=1542702379]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="CenterContainer/MenuContainer" unique_id=171810460]
+[node name="ButtonExit" type="Button" parent="CenterContainer/MainVBox/MenuPanel/MenuContainer" unique_id=163085705]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonOptions")
+focus_neighbor_bottom = NodePath("../ButtonStart")
+text = "EXIT"
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/MenuContainer" unique_id=1542702379]
-layout_mode = 2
-
-[node name="ButtonStart" type="Button" parent="CenterContainer/MenuContainer" unique_id=1530457398]
-layout_mode = 2
-text = "Start"
-
-[node name="ButtonOptions" type="Button" parent="CenterContainer/MenuContainer" unique_id=116957846]
-layout_mode = 2
-text = "Options"
-
-[node name="ButtonExit" type="Button" parent="CenterContainer/MenuContainer" unique_id=163085705]
-layout_mode = 2
-text = "Exit
-"
-
-[node name="VersionLabel" type="Label" parent="." unique_id=1137446078]
+[node name="FooterMargin" type="MarginContainer" parent="." unique_id=1901123415]
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -40.0
-offset_top = -23.0
-grow_horizontal = 0
+offset_top = -44.0
+grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="FooterRow" type="HBoxContainer" parent="FooterMargin" unique_id=1901123416]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="FooterMargin/FooterRow" unique_id=1901123417]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.72, 0.68, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "Checking server status..."
+
+[node name="ControlsHintLabel" type="Label" parent="FooterMargin/FooterRow" unique_id=1901123418]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.56, 0.6, 0.58, 0.75)
+theme_override_font_sizes/font_size = 13
+text = "WSAD / Arrows to Navigate • Enter to Select"
+horizontal_alignment = 1
+
+[node name="VersionLabel" type="Label" parent="FooterMargin/FooterRow" unique_id=1137446078]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.68, 0.72, 0.68, 0.85)
+theme_override_font_sizes/font_size = 13
 text = "v0.1.0"
+horizontal_alignment = 2
+
+[node name="OptionsOverlay" type="ColorRect" parent="." unique_id=1901123419]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.035, 0.76)
+
+[node name="OptionsCenter" type="CenterContainer" parent="OptionsOverlay" unique_id=1901123420]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OptionsPanel" type="PanelContainer" parent="OptionsOverlay/OptionsCenter" unique_id=1901123421]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="OptionsVBox" type="VBoxContainer" parent="OptionsOverlay/OptionsCenter/OptionsPanel" unique_id=1901123422]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="OptionsHeader" type="Label" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123423]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
+theme_override_font_sizes/font_size = 28
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123424]
+layout_mode = 2
+
+[node name="VolumeRow" type="HBoxContainer" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123425]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VolumeLabel" type="Label" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow" unique_id=1901123426]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Master Volume"
+
+[node name="MasterVolumeSlider" type="HSlider" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow" unique_id=1901123427]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 100.0
+
+[node name="VolumeValueLabel" type="Label" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow" unique_id=1901123428]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.72, 0.34, 1)
+theme_override_font_sizes/font_size = 16
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MuteCheck" type="CheckButton" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123429]
+layout_mode = 2
+text = "Mute Audio"
+
+[node name="FullscreenCheck" type="CheckButton" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123430]
+layout_mode = 2
+text = "Fullscreen Mode"
+
+[node name="VsyncCheck" type="CheckButton" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123431]
+layout_mode = 2
+button_pressed = true
+text = "VSync"
+
+[node name="HSeparator2" type="HSeparator" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123432]
+layout_mode = 2
+
+[node name="ButtonOptionsBack" type="Button" parent="OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox" unique_id=1901123433]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "BACK"
+
+[node name="LeaderboardOverlay" type="ColorRect" parent="." unique_id=1901123434]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.035, 0.76)
+
+[node name="LeaderboardCenter" type="CenterContainer" parent="LeaderboardOverlay" unique_id=1901123435]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LeaderboardPanel" type="PanelContainer" parent="LeaderboardOverlay/LeaderboardCenter" unique_id=1901123436]
+custom_minimum_size = Vector2(520, 420)
+layout_mode = 2
+
+[node name="LeaderboardVBox" type="VBoxContainer" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel" unique_id=1901123437]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LeaderboardHeader" type="Label" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox" unique_id=1901123438]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
+theme_override_font_sizes/font_size = 28
+text = "TOP SURVIVORS"
+horizontal_alignment = 1
+
+[node name="LeaderboardSourceLabel" type="Label" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox" unique_id=1901123439]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.78, 0.56, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "Loading scores..."
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox" unique_id=1901123440]
+layout_mode = 2
+
+[node name="ScoresScroll" type="ScrollContainer" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox" unique_id=1901123441]
+custom_minimum_size = Vector2(0, 210)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ScoresList" type="VBoxContainer" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox/ScoresScroll" unique_id=1901123442]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="HSeparator2" type="HSeparator" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox" unique_id=1901123443]
+layout_mode = 2
+
+[node name="ActionsRow" type="HBoxContainer" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox" unique_id=1901123444]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ButtonRefreshScores" type="Button" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox/ActionsRow" unique_id=1901123445]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "REFRESH"
+
+[node name="ButtonLeaderboardBack" type="Button" parent="LeaderboardOverlay/LeaderboardCenter/LeaderboardPanel/LeaderboardVBox/ActionsRow" unique_id=1901123446]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BACK"
+
+[node name="ToastLabel" type="Label" parent="." unique_id=1901123447]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -82.0
+offset_right = 220.0
+offset_bottom = -52.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.95, 0.78, 0.36, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="FadeOverlay" type="ColorRect" parent="." unique_id=1901123448]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.03, 1)
