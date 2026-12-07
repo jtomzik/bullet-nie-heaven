@@ -18,8 +18,30 @@ gradient = SubResource("Gradient_progress")
 width = 200
 height = 24
 
-[node name="GameUI" type="CanvasLayer" unique_id=1057761944]
+[sub_resource type="Gradient" id="Gradient_xp_under"]
+colors = PackedColorArray(0.12, 0.14, 0.18, 0.85, 0.12, 0.14, 0.18, 0.85)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_xp_under"]
+gradient = SubResource("Gradient_xp_under")
+width = 200
+height = 14
+
+[sub_resource type="Gradient" id="Gradient_xp_progress"]
+colors = PackedColorArray(0.2, 0.65, 0.98, 1, 0.45, 0.92, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_xp_progress"]
+gradient = SubResource("Gradient_xp_progress")
+width = 200
+height = 14
+
+[node name="GameUI" type="CanvasLayer" unique_id=1057761944 node_paths=PackedStringArray("_healthBar", "_healthLabel", "_timerLabel", "_xpBar", "_levelLabel", "_xpLabel")]
 script = ExtResource("1_5fyfn")
+_healthBar = NodePath("HUD/MarginContainer/TopVBox/TopBarContainer/HealthContainer/HealthBar")
+_healthLabel = NodePath("HUD/MarginContainer/TopVBox/TopBarContainer/HealthContainer/HealthLabel")
+_timerLabel = NodePath("HUD/MarginContainer/TopVBox/TopBarContainer/TimerContainer/TimerLabel")
+_xpBar = NodePath("HUD/MarginContainer/TopVBox/XpContainer/XpBar")
+_levelLabel = NodePath("HUD/MarginContainer/TopVBox/XpContainer/LevelLabel")
+_xpLabel = NodePath("HUD/MarginContainer/TopVBox/XpContainer/XpLabel")
 
 [node name="HUD" type="Control" parent="." unique_id=404265191]
 layout_mode = 3
@@ -28,6 +50,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=388099827]
 layout_mode = 1
@@ -36,23 +59,32 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="TopBarContainer" type="HBoxContainer" parent="HUD/MarginContainer" unique_id=1410311500]
+[node name="TopVBox" type="VBoxContainer" parent="HUD/MarginContainer" unique_id=1693482101]
 layout_mode = 2
 size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="HealthContainer" type="HBoxContainer" parent="HUD/MarginContainer/TopBarContainer" unique_id=1487956882]
+[node name="TopBarContainer" type="HBoxContainer" parent="HUD/MarginContainer/TopVBox" unique_id=1410311500]
 layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
 
-[node name="HealthLabel" type="Label" parent="HUD/MarginContainer/TopBarContainer/HealthContainer" unique_id=471304008]
+[node name="HealthContainer" type="HBoxContainer" parent="HUD/MarginContainer/TopVBox/TopBarContainer" unique_id=1487956882]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HealthLabel" type="Label" parent="HUD/MarginContainer/TopVBox/TopBarContainer/HealthContainer" unique_id=471304008]
 layout_mode = 2
 text = "HP:"
 
-[node name="HealthBar" type="TextureProgressBar" parent="HUD/MarginContainer/TopBarContainer/HealthContainer" unique_id=1747361034]
+[node name="HealthBar" type="TextureProgressBar" parent="HUD/MarginContainer/TopVBox/TopBarContainer/HealthContainer" unique_id=1747361034]
 custom_minimum_size = Vector2(200, 24)
 layout_mode = 2
 value = 100.0
@@ -60,12 +92,46 @@ nine_patch_stretch = true
 texture_under = SubResource("GradientTexture2D_under")
 texture_progress = SubResource("GradientTexture2D_progress")
 
-[node name="Spacer" type="Control" parent="HUD/MarginContainer/TopBarContainer" unique_id=536172677]
+[node name="Spacer" type="Control" parent="HUD/MarginContainer/TopVBox/TopBarContainer" unique_id=536172677]
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 
-[node name="TimerContainer" type="HBoxContainer" parent="HUD/MarginContainer/TopBarContainer" unique_id=119181020]
+[node name="TimerContainer" type="HBoxContainer" parent="HUD/MarginContainer/TopVBox/TopBarContainer" unique_id=119181020]
 layout_mode = 2
+mouse_filter = 2
 
-[node name="TimerLabel" type="Label" parent="HUD/MarginContainer/TopBarContainer/TimerContainer" unique_id=1439613565]
+[node name="TimerLabel" type="Label" parent="HUD/MarginContainer/TopVBox/TopBarContainer/TimerContainer" unique_id=1439613565]
 layout_mode = 2
-text = "Time: 00:00"
+text = "Czas: 00:00"
+
+[node name="XpContainer" type="HBoxContainer" parent="HUD/MarginContainer/TopVBox" unique_id=1942856102]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="LevelLabel" type="Label" parent="HUD/MarginContainer/TopVBox/XpContainer" unique_id=1942856103]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.36, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 0.9)
+theme_override_constants/outline_size = 3
+text = "Poz. 1"
+
+[node name="XpBar" type="TextureProgressBar" parent="HUD/MarginContainer/TopVBox/XpContainer" unique_id=1942856104]
+custom_minimum_size = Vector2(200, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 5.0
+step = 0.01
+nine_patch_stretch = true
+texture_under = SubResource("GradientTexture2D_xp_under")
+texture_progress = SubResource("GradientTexture2D_xp_progress")
+
+[node name="XpLabel" type="Label" parent="HUD/MarginContainer/TopVBox/XpContainer" unique_id=1942856105]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 0.9)
+theme_override_constants/outline_size = 3
+text = "0/5 XP"
+horizontal_alignment = 2

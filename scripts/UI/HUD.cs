@@ -7,7 +7,8 @@ namespace RogueGame.UI;
 
 /// <summary>
 /// Kontroler interfejsu użytkownika (HUD) podczas rozgrywki.
-/// Wyświetla pasek zdrowia gracza, licznik czasu oraz reaguje na zdarzenia z GameEvents.
+/// Wyświetla pasek zdrowia gracza, pasek doświadczenia (XP), numer poziomu, licznik czasu
+/// oraz reaguje na zdarzenia z GameEvents.
 /// </summary>
 public partial class HUD : CanvasLayer
 {
@@ -15,10 +16,16 @@ public partial class HUD : CanvasLayer
 	[Export] private TextureProgressBar _healthBar;
 	[Export] private Label _healthLabel;
 	[Export] private Label _timerLabel;
+	[Export] private TextureProgressBar _xpBar;
+	[Export] private Label _levelLabel;
+	[Export] private Label _xpLabel;
 
 	[ExportGroup("Settings")]
 	[Export] private float _maxHealth = 100f;
 	[Export] private float _currentHealth = 100f;
+	[Export] private int _currentXp = 0;
+	[Export] private int _requiredXp = 5;
+	[Export] private int _level = 1;
 	[Export(PropertyHint.File, "*.tscn")] private string _gameOverScenePath = "res://scenes/UI/GameOver.tscn";
 	[Export(PropertyHint.File, "*.tscn")] private string _levelUpScenePath = "res://scenes/UI/LevelUpPopup.tscn";
 
@@ -28,9 +35,12 @@ public partial class HUD : CanvasLayer
 
 	public override void _Ready()
 	{
-		_healthBar ??= GetNodeOrNull<TextureProgressBar>("HUD/MarginContainer/TopBarContainer/HealthContainer/HealthBar");
-		_healthLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopBarContainer/HealthContainer/HealthLabel");
-		_timerLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopBarContainer/TimerContainer/TimerLabel");
+		_healthBar ??= GetNodeOrNull<TextureProgressBar>("HUD/MarginContainer/TopVBox/TopBarContainer/HealthContainer/HealthBar");
+		_healthLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopVBox/TopBarContainer/HealthContainer/HealthLabel");
+		_timerLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopVBox/TopBarContainer/TimerContainer/TimerLabel");
+		_xpBar ??= GetNodeOrNull<TextureProgressBar>("HUD/MarginContainer/TopVBox/XpContainer/XpBar");
+		_levelLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopVBox/XpContainer/LevelLabel");
+		_xpLabel ??= GetNodeOrNull<Label>("HUD/MarginContainer/TopVBox/XpContainer/XpLabel");
 
 		// Subskrypcja na globalne zdarzenia rozgrywki
 		GameEvents.OnPlayerHealthChanged += OnPlayerHealthChanged;
@@ -38,21 +48,33 @@ public partial class HUD : CanvasLayer
 		GameEvents.OnPlayerDied += OnPlayerDied;
 		GameEvents.OnRunEnded += OnRunEnded;
 		GameEvents.OnPlayerLeveledUp += OnPlayerLeveledUp;
+		GameEvents.OnXpChanged += OnXpChanged;
 
-		// Synchronizacja początkowego stanu HP, jeśli Player wykonał _Ready() przed HUD
-		if (GetTree().GetFirstNodeInGroup("player") is BulletNieHeaven.Player player && player.Health != null)
+		// Synchronizacja początkowego stanu HP i XP, jeśli Player wykonał _Ready() przed HUD
+		if (GetTree().GetFirstNodeInGroup("player") is BulletNieHeaven.Player player)
 		{
-			_maxHealth = player.Health.MaxHealth;
-			_currentHealth = Mathf.Clamp(player.Health.CurrentHealth, 0f, _maxHealth);
+			if (player.Health != null)
+			{
+				_maxHealth = player.Health.MaxHealth;
+				_currentHealth = Mathf.Clamp(player.Health.CurrentHealth, 0f, _maxHealth);
+			}
+
+			if (player.GetNodeOrNull<PlayerExperience>("PlayerExperience") is PlayerExperience playerXp)
+			{
+				_currentXp = playerXp.CurrentXp;
+				_requiredXp = Mathf.Max(1, playerXp.RequiredXp);
+				_level = playerXp.Level;
+			}
 		}
 
-		// Inicjalizacja paska zdrowia i tekstu
+		// Inicjalizacja paska zdrowia, paska doświadczenia i etykiet
 		if (_healthBar != null)
 		{
 			_healthBar.MaxValue = _maxHealth;
 			_healthBar.Value = _currentHealth;
 		}
 		UpdateHealthText();
+		UpdateXp(_currentXp, _requiredXp, _level);
 	}
 
 	public override void _ExitTree()
@@ -63,12 +85,18 @@ public partial class HUD : CanvasLayer
 		GameEvents.OnPlayerDied -= OnPlayerDied;
 		GameEvents.OnRunEnded -= OnRunEnded;
 		GameEvents.OnPlayerLeveledUp -= OnPlayerLeveledUp;
+		GameEvents.OnXpChanged -= OnXpChanged;
 	}
 
 	private void OnPlayerHealthChanged(float currentHealth, float maxHealth)
 	{
 		_maxHealth = maxHealth;
 		UpdateHealth(currentHealth);
+	}
+
+	private void OnXpChanged(int currentXp, int requiredXp, int level)
+	{
+		UpdateXp(currentXp, requiredXp, level);
 	}
 
 	private void OnEnemyDied(Vector2 _)
@@ -173,6 +201,33 @@ public partial class HUD : CanvasLayer
 		if (_healthLabel != null)
 		{
 			_healthLabel.Text = $"HP: {Mathf.RoundToInt(_currentHealth)}/{Mathf.RoundToInt(_maxHealth)}";
+		}
+	}
+
+	/// <summary>
+	/// Aktualizuje pasek doświadczenia, etykietę poziomu („Poz. X”) oraz licznik XP.
+	/// </summary>
+	public void UpdateXp(int currentXp, int requiredXp, int level)
+	{
+		_requiredXp = Mathf.Max(1, requiredXp);
+		_currentXp = Mathf.Max(0, currentXp);
+		_level = level;
+
+		if (_xpBar != null)
+		{
+			_xpBar.MinValue = 0;
+			_xpBar.MaxValue = _requiredXp;
+			_xpBar.Value = Mathf.Clamp(_currentXp, 0, _requiredXp);
+		}
+
+		if (_levelLabel != null)
+		{
+			_levelLabel.Text = $"Poz. {_level}";
+		}
+
+		if (_xpLabel != null)
+		{
+			_xpLabel.Text = $"{_currentXp}/{_requiredXp} XP";
 		}
 	}
 }
