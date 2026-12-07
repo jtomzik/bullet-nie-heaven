@@ -6,6 +6,10 @@
 [ext_resource type="Script" uid="uid://ub1s3ehp5yy" path="res://scripts/entities/EnemySpawner.cs" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/entities/enemy.tscn" id="5_enemy"]
 [ext_resource type="PackedScene" uid="uid://d3crcqmje8ywe" path="res://scenes/UI/HUD.tscn" id="6_hud"]
+[ext_resource type="Script" uid="uid://cqy1g170wdkjt" path="res://scripts/entities/XpDropper.cs" id="7_xpdropper"]
+[ext_resource type="PackedScene" path="res://scenes/entities/xp_gem.tscn" id="8_xpgem"]
+[ext_resource type="PackedScene" uid="uid://beo7an22e4tmh" path="res://scenes/UI/LevelUpPopup.tscn" id="9_levelup"]
+[ext_resource type="PackedScene" uid="uid://c8gameov3r1ui" path="res://scenes/UI/GameOver.tscn" id="10_gameover"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(800, 80)
@@ -26,18 +30,18 @@ centered = false
 [node name="Player" parent="." unique_id=122559061 instance=ExtResource("2_sugp2")]
 position = Vector2(400, 400)
 
-[node name="Camera2D" parent="Player" index="2"]
+[node name="Camera2D" parent="Player" index="2" unique_id=1849204732]
 limit_right = 800
 limit_bottom = 800
 
-[node name="Bush1" type="Sprite2D" parent="."]
+[node name="Bush1" type="Sprite2D" parent="." unique_id=2086758138]
 texture_filter = 1
 position = Vector2(230, 240)
 scale = Vector2(2, 2)
 texture = ExtResource("3_bush")
 offset = Vector2(0, -14)
 
-[node name="Bush2" type="Sprite2D" parent="."]
+[node name="Bush2" type="Sprite2D" parent="." unique_id=1047346664]
 texture_filter = 1
 position = Vector2(560, 520)
 scale = Vector2(2, 2)
@@ -67,6 +71,14 @@ script = ExtResource("4_spawner")
 EnemyScene = ExtResource("5_enemy")
 ArenaBounds = Rect2(80, 80, 640, 640)
 
+[node name="XpDropper" type="Node" parent="." unique_id=469917118]
+script = ExtResource("7_xpdropper")
+GemScene = ExtResource("8_xpgem")
+
 [node name="GameUI" parent="." unique_id=1838400115 instance=ExtResource("6_hud")]
+
+[node name="LevelUpPopup" parent="." unique_id=1938083495 instance=ExtResource("9_levelup")]
+
+[node name="GameOver" parent="." unique_id=1841656435 instance=ExtResource("10_gameover")]
 
 [editable path="Player"]
