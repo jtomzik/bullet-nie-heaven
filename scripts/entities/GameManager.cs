@@ -113,6 +113,10 @@ public partial class GameManager : Node
 		GameEvents.OnEnemyDied -= OnEnemyDied;
 		GameEvents.OnXpChanged -= OnXpChanged;
 		Instance = null;
+
+		// Autoload opuszcza drzewo przy zamykaniu gry: usuwamy węzły czekające w puli,
+		// żeby Godot nie zgłaszał osieroconych węzłów.
+		ObjectPool.Clear();
 	}
 
 	public override void _Process(double delta)

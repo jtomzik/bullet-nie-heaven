@@ -353,7 +353,7 @@ public partial class Player : CharacterBody2D, IDamageable
 	}
 
 	/// <summary>
-	/// Tworzy pocisk i wystrzeliwuje go w stronę pozycji wskazanego celu.
+	/// Pobiera pocisk z puli obiektów i wystrzeliwuje go w stronę pozycji wskazanego celu.
 	/// </summary>
 	public void ShootAt(Vector2 targetPosition)
 	{
@@ -363,7 +363,7 @@ public partial class Player : CharacterBody2D, IDamageable
 			return;
 		}
 
-		Bullet bullet = BulletScene.Instantiate<Bullet>();
+		Bullet bullet = ObjectPool.Get<Bullet>(BulletScene);
 		if (bullet == null)
 		{
 			GD.PrintErr("[Player] Nie udało się zinstancjonować sceny Bullet!");

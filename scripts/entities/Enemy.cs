@@ -6,9 +6,10 @@ namespace BulletNieHeaven.Entities;
 /// Podstawowy przeciwnik generowany przez EnemySpawner.
 /// Podąża za graczem, zadaje obrażenia kontaktowe, korzysta z HealthComponent
 /// i po śmierci emituje GameEvents.OnEnemyDied.
-/// Punkty życia (MaxHealth) ustawia spawner przed dodaniem do drzewa sceny (skalowanie trudności).
+/// Punkty życia ustawia spawner przed dodaniem do drzewa sceny (<see cref="ApplyHealthMultiplier"/>).
+/// Wrogowie są brani z <see cref="ObjectPool"/> i po śmierci do niej wracają zamiast QueueFree.
 /// </summary>
-public partial class Enemy : CharacterBody2D, IDamageable
+public partial class Enemy : CharacterBody2D, IDamageable, IPoolable
 {
 	[ExportGroup("Statystyki")]
 	/// <summary>
@@ -48,6 +49,11 @@ public partial class Enemy : CharacterBody2D, IDamageable
 	/// </summary>
 	public float CurrentHealth => Health?.CurrentHealth ?? 0.0f;
 
+	// Bazowe HP z Inspektora, zapamiętane przy pierwszym skalowaniu, żeby ponownie użyty wróg
+	// nie mnożył już przeskalowanej wartości.
+	private float _baseMaxHealth = -1.0f;
+	private bool _resetOnEnterTree;
+
 	private Node2D _target;
 	private Sprite2D _sprite;
 	private float _animationTime;
@@ -73,6 +79,49 @@ public partial class Enemy : CharacterBody2D, IDamageable
 
 		_sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
 		_target = GetTree().GetFirstNodeInGroup("player") as Node2D;
+	}
+
+	public override void _EnterTree()
+	{
+		if (!_resetOnEnterTree)
+		{
+			return;
+		}
+
+		// Ponowne użycie z puli: _Ready się nie wykona, więc resetujemy stan tutaj,
+		// już po ustawieniu MaxHealth przez spawner.
+		_resetOnEnterTree = false;
+		Health?.Initialize(MaxHealth);
+		Modulate = Colors.White;
+		Velocity = Vector2.Zero;
+		_animationTime = 0.0f;
+		_target = null;
+	}
+
+	/// <summary>
+	/// Ustawia maksymalne HP jako bazowe HP z Inspektora razy mnożnik trudności.
+	/// Wołać przed dodaniem do drzewa sceny.
+	/// </summary>
+	public void ApplyHealthMultiplier(float multiplier)
+	{
+		if (_baseMaxHealth < 0.0f)
+		{
+			_baseMaxHealth = MaxHealth;
+		}
+
+		MaxHealth = _baseMaxHealth * multiplier;
+	}
+
+	/// <inheritdoc />
+	public void OnTakenFromPool()
+	{
+		_resetOnEnterTree = true;
+	}
+
+	/// <inheritdoc />
+	public void OnReturnedToPool()
+	{
+		Velocity = Vector2.Zero;
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -164,6 +213,6 @@ public partial class Enemy : CharacterBody2D, IDamageable
 	private void OnDied()
 	{
 		GameEvents.EmitEnemyDied(GlobalPosition);
-		QueueFree();
+		ObjectPool.Release(this);
 	}
 }

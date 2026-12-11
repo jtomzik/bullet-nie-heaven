@@ -23,7 +23,7 @@ public interface IXpCollector
 /// Leży w miejscu, dopóki gracz nie wejdzie w promień przyciągania, potem leci do gracza
 /// z rosnącą prędkością i po dotarciu przekazuje XP do <see cref="IXpCollector"/>.
 /// </summary>
-public partial class XpGem : Node2D
+public partial class XpGem : Node2D, IPoolable
 {
 	/// <summary>Grupa, w której kryształek szuka zbieracza XP.</summary>
 	public const string CollectorGroup = "xp_collector";
@@ -63,6 +63,20 @@ public partial class XpGem : Node2D
 
 	private float _speed;
 	private bool _collected;
+
+	/// <inheritdoc />
+	public void OnTakenFromPool()
+	{
+		_collected = false;
+		IsAttracted = false;
+		_speed = 0.0f;
+	}
+
+	/// <inheritdoc />
+	public void OnReturnedToPool()
+	{
+		_collected = true;
+	}
 
 	public override void _Ready()
 	{
@@ -152,7 +166,7 @@ public partial class XpGem : Node2D
 			GameEvents.EmitXpCollected(GlobalPosition, XpValue);
 		}
 
-		QueueFree();
+		ObjectPool.Release(this);
 	}
 
 	/// <summary>
