@@ -2,13 +2,14 @@ using System.Collections.Generic;
 using Godot;
 using BulletNieHeaven.Entities;
 using BulletNieHeaven.Entities.Upgrades;
+using BulletNieHeaven.Entities.Weapons;
 
 namespace BulletNieHeaven;
 
 /// <summary>
 /// Reprezentuje postać gracza sterowaną przez użytkownika.
 /// Obsługuje poruszanie się (WSAD/strzałki), kolizje ze ścianami,
-/// automatyczny atak na najbliższego wroga, zarządzanie zdrowiem (HealthComponent),
+/// automatyczny atak bronią (lista <see cref="Weapon"/>, na start proca), zarządzanie zdrowiem (HealthComponent),
 /// chwilową nietykalność (I-Frames) oraz zgłaszanie zdarzeń do GameEvents.
 /// </summary>
 public partial class Player : CharacterBody2D, IDamageable
@@ -39,7 +40,7 @@ public partial class Player : CharacterBody2D, IDamageable
 	[Export]
 	public HealthComponent Health { get; set; }
 
-	[ExportGroup("Automatyczny Atak")]
+	[ExportGroup("Automatyczny Atak (proca)")]
 	/// <summary>
 	/// Scena pocisku wystrzeliwanego podczas ataku.
 	/// Jeśli nie zostanie przypisana w Inspektorze, załaduje się automatycznie res://scenes/entities/bullet.tscn.
@@ -54,7 +55,7 @@ public partial class Player : CharacterBody2D, IDamageable
 	public float AttackRange { get; set; } = 400.0f;
 
 	/// <summary>
-	/// Odstęp czasu między kolejnymi strzałami (w sekundach).
+	/// Bazowy odstęp czasu między strzałami procy (w sekundach), przed ulepszeniem szybkostrzelności.
 	/// </summary>
 	[Export]
 	public float AttackCooldown { get; set; } = 0.8f;
@@ -66,7 +67,7 @@ public partial class Player : CharacterBody2D, IDamageable
 	public float BulletSpeed { get; set; } = 600.0f;
 
 	/// <summary>
-	/// Wartość obrażeń zadawanych przez każdy pocisk.
+	/// Bazowe obrażenia pocisku procy, przed ulepszeniem obrażeń (<see cref="DamageMultiplier"/>).
 	/// </summary>
 	[Export]
 	public float BulletDamage { get; set; } = 25.0f;
@@ -85,20 +86,34 @@ public partial class Player : CharacterBody2D, IDamageable
 	public float PickupRadius { get; set; } = 80.0f;
 
 	/// <summary>
+	/// Mnożnik obrażeń wszystkich broni (ulepszenie „Obrażenia”: +20% za każdy wybór).
+	/// </summary>
+	public float DamageMultiplier { get; private set; } = 1.0f;
+
+	/// <summary>
+	/// Mnożnik odstępu między atakami wszystkich broni (ulepszenie „Szybkostrzelność”: x0.85 za każdy wybór).
+	/// </summary>
+	public float CooldownMultiplier { get; private set; } = 1.0f;
+
+	/// <summary>
+	/// Bronie gracza. Na start tylko proca, kolejne odblokowują ulepszenia.
+	/// </summary>
+	public IReadOnlyList<Weapon> Weapons => _weapons;
+
+	/// <summary>
 	/// Ile razy wybrano każde ulepszenie (Id z UpgradeIds -> liczba wyborów).
 	/// </summary>
 	public IReadOnlyDictionary<string, int> UpgradeLevels => _upgradeLevels;
 
 	private readonly Dictionary<string, int> _upgradeLevels = new();
+	private readonly List<Weapon> _weapons = new();
 
 	// Wartości bazowe statystyk zapamiętane w _Ready. Bonusy procentowe liczymy od nich,
 	// żeby kolejne wybory tego samego ulepszenia rosły liniowo, a nie wykładniczo.
 	private float _baseSpeed;
-	private float _baseBulletDamage;
 	private float _baseBulletSpeed;
 	private float _basePickupRadius;
 
-	private float _attackTimer = 0.0f;
 	private Tween _invulnerabilityTween;
 	private AnimatedSprite2D _animatedSprite;
 
@@ -137,9 +152,9 @@ public partial class Player : CharacterBody2D, IDamageable
 		}
 
 		_baseSpeed = Speed;
-		_baseBulletDamage = BulletDamage;
 		_baseBulletSpeed = BulletSpeed;
 		_basePickupRadius = PickupRadius;
+		AddWeapon(new SlingWeapon());
 		GameEvents.OnUpgradeChosen += ApplyUpgrade;
 	}
 
@@ -157,7 +172,10 @@ public partial class Player : CharacterBody2D, IDamageable
 
 		HandleMovement();
 		CheckEnemyContactCollisions();
-		HandleAutoAttack((float)delta);
+		foreach (Weapon weapon in _weapons)
+		{
+			weapon.Tick((float)delta);
+		}
 	}
 
 	/// <summary>
@@ -292,23 +310,45 @@ public partial class Player : CharacterBody2D, IDamageable
 	}
 
 	/// <summary>
-	/// Odlicza czas odnowienia ataku i wykonuje wystrzał do najbliższego wroga w zasięgu.
+	/// Dodaje broń jako dziecko gracza. Od tej chwili atakuje równolegle z pozostałymi.
 	/// </summary>
-	private void HandleAutoAttack(float delta)
+	public void AddWeapon(Weapon weapon)
 	{
-		_attackTimer += delta;
-
-		if (_attackTimer >= AttackCooldown)
+		if (weapon == null)
 		{
-			Node2D nearestEnemy = FindNearestEnemy();
+			return;
+		}
 
-			if (nearestEnemy != null)
+		weapon.Name = $"Weapon_{weapon.WeaponId}";
+		AddChild(weapon);
+		_weapons.Add(weapon);
+		GD.Print($"[Player] Nowa broń: {weapon.DisplayName}");
+	}
+
+	/// <summary>
+	/// Zwraca broń danego typu albo null, jeśli gracz jej nie ma.
+	/// </summary>
+	public T GetWeapon<T>() where T : Weapon
+	{
+		foreach (Weapon weapon in _weapons)
+		{
+			if (weapon is T typed)
 			{
-				ShootAt(nearestEnemy.GlobalPosition);
-				_attackTimer = 0.0f;
+				return typed;
 			}
 		}
+
+		return null;
 	}
+
+	/// <summary>
+	/// Czy ulepszenie może pojawić się w losowaniu (np. broni, którą gracz już ma, nie losujemy ponownie).
+	/// </summary>
+	public bool CanTakeUpgrade(string upgradeId) => upgradeId switch
+	{
+		UpgradeIds.AuraWeapon => GetWeapon<AuraWeapon>() == null,
+		_ => true,
+	};
 
 	/// <summary>
 	/// Wyszukuje najbliższego przeciwnika w obrębie zasięgu ataku (AttackRange).
@@ -353,38 +393,18 @@ public partial class Player : CharacterBody2D, IDamageable
 	}
 
 	/// <summary>
-	/// Pobiera pocisk z puli obiektów i wystrzeliwuje go w stronę pozycji wskazanego celu.
+	/// Strzela z procy w stronę pozycji wskazanego celu (z pominięciem czasu odnowienia).
 	/// </summary>
 	public void ShootAt(Vector2 targetPosition)
 	{
-		if (BulletScene == null)
+		SlingWeapon sling = GetWeapon<SlingWeapon>();
+		if (sling == null)
 		{
-			GD.PrintErr("[Player] BulletScene nie jest przypisana!");
+			GD.PrintErr("[Player] Gracz nie ma procy!");
 			return;
 		}
 
-		Bullet bullet = ObjectPool.Get<Bullet>(BulletScene);
-		if (bullet == null)
-		{
-			GD.PrintErr("[Player] Nie udało się zinstancjonować sceny Bullet!");
-			return;
-		}
-
-		Vector2 direction = (targetPosition - GlobalPosition).Normalized();
-		bullet.GlobalPosition = GlobalPosition;
-		bullet.Initialize(direction, BulletSpeed, BulletDamage, BulletLifetime);
-
-		Node parent = GetParent();
-		if (parent != null)
-		{
-			parent.AddChild(bullet);
-		}
-		else
-		{
-			GetTree().CurrentScene?.AddChild(bullet);
-		}
-
-		GameEvents.EmitBulletFired(GlobalPosition);
+		sling.ShootAt(targetPosition);
 	}
 
 	/// <summary>
@@ -396,11 +416,10 @@ public partial class Player : CharacterBody2D, IDamageable
 		switch (upgradeId)
 		{
 			case UpgradeIds.Damage:
-				BulletDamage += _baseBulletDamage * UpgradeCatalog.DamageBonus;
+				DamageMultiplier += UpgradeCatalog.DamageBonus;
 				break;
 			case UpgradeIds.FireRate:
-				AttackCooldown = Mathf.Max(UpgradeCatalog.MinAttackCooldown,
-					AttackCooldown * UpgradeCatalog.FireRateCooldownMultiplier);
+				CooldownMultiplier *= UpgradeCatalog.FireRateCooldownMultiplier;
 				break;
 			case UpgradeIds.MoveSpeed:
 				Speed += _baseSpeed * UpgradeCatalog.MoveSpeedBonus;
@@ -419,6 +438,15 @@ public partial class Player : CharacterBody2D, IDamageable
 			case UpgradeIds.PickupRadius:
 				PickupRadius += _basePickupRadius * UpgradeCatalog.PickupRadiusBonus;
 				break;
+			case UpgradeIds.AuraWeapon:
+				if (!CanTakeUpgrade(upgradeId))
+				{
+					GD.PrintErr("[Player] Fala uderzeniowa jest już odblokowana.");
+					return;
+				}
+
+				AddWeapon(new AuraWeapon());
+				break;
 			default:
 				GD.PrintErr($"[Player] Nieznane ulepszenie: '{upgradeId}'");
 				return;
@@ -426,7 +454,8 @@ public partial class Player : CharacterBody2D, IDamageable
 
 		_upgradeLevels[upgradeId] = _upgradeLevels.GetValueOrDefault(upgradeId) + 1;
 		GD.Print($"[Player] Ulepszenie {upgradeId} (poziom {_upgradeLevels[upgradeId]}): " +
-				 $"obrażenia={BulletDamage:0.#}, odstęp strzałów={AttackCooldown:0.###}s, prędkość={Speed:0.#}, " +
+				 $"obrażenia x{DamageMultiplier:0.##} (proca {GetWeapon<SlingWeapon>()?.Damage:0.#}), " +
+				 $"odstęp ataków x{CooldownMultiplier:0.###}, bronie={_weapons.Count}, prędkość={Speed:0.#}, " +
 				 $"HP max={Health?.MaxHealth:0.#}, prędkość pocisku={BulletSpeed:0.#}, zasięg XP={PickupRadius:0.#}");
 	}
 }

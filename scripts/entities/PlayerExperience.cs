@@ -109,7 +109,9 @@ public partial class PlayerExperience : Node, IXpCollector
 
 		EmitXpChanged();
 
-		UpgradeDefinition[] options = UpgradeCatalog.RollOptions(UpgradeOptionsCount);
+		Player player = _owner2D as Player;
+		UpgradeDefinition[] options = UpgradeCatalog.RollOptions(UpgradeOptionsCount, null,
+			player != null ? player.CanTakeUpgrade : null);
 		GD.Print($"[PlayerExperience] Awans na poziom {Level}! Opcje: {string.Join<UpgradeDefinition>(", ", options)}");
 		GameEvents.EmitPlayerLeveledUp(Level, options);
 		return true;
