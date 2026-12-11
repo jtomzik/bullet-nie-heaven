@@ -146,7 +146,12 @@ public partial class XpGem : Node2D
 	private void Collect(IXpCollector collector)
 	{
 		_collected = true;
-		collector?.CollectXp(XpValue);
+		if (collector != null)
+		{
+			collector.CollectXp(XpValue);
+			GameEvents.EmitXpCollected(GlobalPosition, XpValue);
+		}
+
 		QueueFree();
 	}
 
