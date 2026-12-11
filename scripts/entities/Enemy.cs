@@ -149,6 +149,8 @@ public partial class Enemy : CharacterBody2D, IDamageable
 
 	private void OnDamaged(float amount)
 	{
+		GameEvents.EmitEnemyHit(GlobalPosition);
+
 		Modulate = Colors.Crimson;
 		GetTree().CreateTimer(0.1).Timeout += () =>
 		{

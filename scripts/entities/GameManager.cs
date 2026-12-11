@@ -18,6 +18,9 @@ public enum GameState
 
 	/// <summary>Gracz zginął, wyświetlany jest ekran końca gry.</summary>
 	GameOver,
+
+	/// <summary>Pauza z menu pauzy (gracz sam zatrzymał grę), patrz <see cref="GameManager.PauseGame"/>.</summary>
+	MenuPaused,
 }
 
 /// <summary>
@@ -25,6 +28,9 @@ public enum GameState
 /// Pauzuje drzewo sceny po awansie (OnPlayerLeveledUp) i wznawia je po wyborze ulepszenia
 /// (OnUpgradeChosen). Liczy czas przetrwania i zabójstwa, a po śmierci gracza (OnPlayerDied)
 /// tworzy RunResult, emituje OnRunEnded i pauzuje grę.
+/// Menu pauzy zatrzymuje i wznawia grę przez <see cref="PauseGame"/> / <see cref="ResumeGame"/>
+/// (stan <see cref="GameState.MenuPaused"/>), oddzielnie od pauzy na wybór ulepszenia
+/// (stan <see cref="GameState.Paused"/>).
 /// UI tylko wyświetla stan, pauzą steruje wyłącznie ten węzeł.
 /// </summary>
 public partial class GameManager : Node
@@ -64,6 +70,9 @@ public partial class GameManager : Node
 
 	/// <summary>Aktualny poziom gracza w bieżącym podejściu.</summary>
 	public int Level { get; private set; } = 1;
+
+	/// <summary>Czy gra jest zatrzymana z menu pauzy (a nie na wybór ulepszenia).</summary>
+	public bool IsMenuPaused => State == GameState.MenuPaused;
 
 	/// <summary>Wynik ostatniego zakończonego podejścia (null przed pierwszą śmiercią).</summary>
 	public RunResult LastResult { get; private set; }
@@ -119,7 +128,7 @@ public partial class GameManager : Node
 		}
 		// Gracz zniknął (zmiana sceny na menu, także przyciskiem „Menu” z ekranu końca gry,
 		// który nie woła ReturnToMenu): zdejmujemy pauzę i wracamy do stanu menu.
-		else if (player == null && State is GameState.Playing or GameState.Paused or GameState.GameOver)
+		else if (player == null && State is GameState.Playing or GameState.Paused or GameState.MenuPaused or GameState.GameOver)
 		{
 			_trackedPlayer = null;
 			SetPaused(false);
@@ -151,6 +160,47 @@ public partial class GameManager : Node
 		ChangeState(GameState.Menu);
 		GetTree().ChangeSceneToFile(MenuScenePath);
 	}
+
+	/// <summary>
+	/// Zatrzymuje grę z menu pauzy. Działa tylko w trakcie rozgrywki: nie zatrzymuje gry,
+	/// gdy otwarte jest okno wyboru ulepszenia, po śmierci gracza ani w menu głównym.
+	/// </summary>
+	/// <returns>true, jeśli gra została zatrzymana.</returns>
+	public bool PauseGame()
+	{
+		if (State != GameState.Playing)
+		{
+			return false;
+		}
+
+		SetPaused(true);
+		ChangeState(GameState.MenuPaused);
+		return true;
+	}
+
+	/// <summary>
+	/// Wznawia grę zatrzymaną przez <see cref="PauseGame"/>. Nie zdejmuje pauzy na wybór
+	/// ulepszenia (tę zdejmuje dopiero wybór karty, OnUpgradeChosen).
+	/// </summary>
+	/// <returns>true, jeśli gra została wznowiona.</returns>
+	public bool ResumeGame()
+	{
+		if (State != GameState.MenuPaused)
+		{
+			return false;
+		}
+
+		SetPaused(false);
+		ChangeState(GameState.Playing);
+		return true;
+	}
+
+	/// <summary>
+	/// Przełącza pauzę z menu (np. pod klawisz Esc): zatrzymuje grę w trakcie rozgrywki
+	/// albo wznawia ją, gdy jest zatrzymana z menu pauzy.
+	/// </summary>
+	/// <returns>true, jeśli stan pauzy się zmienił.</returns>
+	public bool TogglePause() => IsMenuPaused ? ResumeGame() : PauseGame();
 
 	/// <summary>
 	/// Liczy wynik podejścia: zabójstwa, czas przetrwania i zdobyte poziomy.

@@ -383,6 +383,8 @@ public partial class Player : CharacterBody2D, IDamageable
 		{
 			GetTree().CurrentScene?.AddChild(bullet);
 		}
+
+		GameEvents.EmitBulletFired(GlobalPosition);
 	}
 
 	/// <summary>
