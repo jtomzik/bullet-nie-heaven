@@ -45,6 +45,8 @@ public static class UpgradeCatalog
 			UpgradeIds.ProjectileSpeed, "Prędkość pocisków", "+15% prędkości pocisków"),
 		[UpgradeIds.PickupRadius] = new UpgradeDefinition(
 			UpgradeIds.PickupRadius, "Magnes", "+25% zasięgu zbierania XP"),
+		[UpgradeIds.AuraWeapon] = new UpgradeDefinition(
+			UpgradeIds.AuraWeapon, "Fala uderzeniowa", "Nowa broń: rani wszystkich wrogów wokół gracza"),
 	};
 
 	/// <summary>Wszystkie ulepszenia w stałej kolejności.</summary>
@@ -58,10 +60,15 @@ public static class UpgradeCatalog
 	/// <summary>
 	/// Losuje <paramref name="count"/> różnych ulepszeń (bez powtórzeń).
 	/// </summary>
-	public static UpgradeDefinition[] RollOptions(int count = 3, Random random = null)
+	/// <param name="count">Liczba opcji do wyboru.</param>
+	/// <param name="random">Generator liczb losowych (domyślnie wspólny).</param>
+	/// <param name="isAvailable">Opcjonalny filtr, np. pomija broń, którą gracz już ma
+	/// (<see cref="Player.CanTakeUpgrade"/>).</param>
+	public static UpgradeDefinition[] RollOptions(int count = 3, Random random = null,
+		Func<string, bool> isAvailable = null)
 	{
 		random ??= Random.Shared;
-		var pool = All.ToList();
+		var pool = All.Where(definition => isAvailable?.Invoke(definition.Id) ?? true).ToList();
 		count = Math.Clamp(count, 0, pool.Count);
 
 		// Częściowe tasowanie Fishera-Yatesa: wystarczy wylosować pierwsze count pozycji.

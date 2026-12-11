@@ -13,10 +13,13 @@ public static class UpgradeIds
 	public const string ProjectileSpeed = "projectile_speed";
 	public const string PickupRadius = "pickup_radius";
 
+	/// <summary>Odblokowanie drugiej broni: fali uderzeniowej wokół gracza (SCRUM-104).</summary>
+	public const string AuraWeapon = "weapon_aura";
+
 	/// <summary>Wszystkie dostępne identyfikatory, w stałej kolejności.</summary>
 	public static readonly string[] All =
 	{
-		Damage, FireRate, MoveSpeed, MaxHealth, ProjectileSpeed, PickupRadius,
+		Damage, FireRate, MoveSpeed, MaxHealth, ProjectileSpeed, PickupRadius, AuraWeapon,
 	};
 }
 
