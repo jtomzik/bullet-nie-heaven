@@ -35,6 +35,24 @@ public static class GameEvents
 	public static event Action<Vector2> OnEnemyDied;
 
 	/// <summary>
+	/// Zdarzenie wywoływane przy każdym wystrzale broni gracza (np. pod kątem dźwięku strzału i błysku).
+	/// Parametr: pozycja w świecie, z której wystrzelono pocisk.
+	/// </summary>
+	public static event Action<Vector2> OnBulletFired;
+
+	/// <summary>
+	/// Zdarzenie wywoływane, gdy przeciwnik otrzyma obrażenia (np. pod kątem dźwięku i efektu trafienia).
+	/// Parametr: pozycja trafionego przeciwnika w świecie.
+	/// </summary>
+	public static event Action<Vector2> OnEnemyHit;
+
+	/// <summary>
+	/// Zdarzenie wywoływane po zebraniu kryształka XP przez gracza (np. pod kątem dźwięku i efektu zebrania).
+	/// Parametry: pozycja kryształka w świecie w momencie zebrania, ilość zebranego XP.
+	/// </summary>
+	public static event Action<Vector2, int> OnXpCollected;
+
+	/// <summary>
 	/// Zdarzenie wywoływane, gdy spawner fal przechodzi na kolejny poziom trudności (co pełną minutę gry).
 	/// Parametr: numer minuty gry (0 na starcie).
 	/// </summary>
@@ -98,6 +116,30 @@ public static class GameEvents
 	public static void EmitEnemyDied(Vector2 deathPosition)
 	{
 		OnEnemyDied?.Invoke(deathPosition);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie wystrzału broni gracza.
+	/// </summary>
+	public static void EmitBulletFired(Vector2 position)
+	{
+		OnBulletFired?.Invoke(position);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie trafienia przeciwnika.
+	/// </summary>
+	public static void EmitEnemyHit(Vector2 position)
+	{
+		OnEnemyHit?.Invoke(position);
+	}
+
+	/// <summary>
+	/// Emituje zdarzenie zebrania kryształka XP.
+	/// </summary>
+	public static void EmitXpCollected(Vector2 position, int amount)
+	{
+		OnXpCollected?.Invoke(position, amount);
 	}
 
 	/// <summary>

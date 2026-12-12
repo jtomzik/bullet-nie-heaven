@@ -10,6 +10,8 @@ namespace BulletNieHeaven.Tests;
 /// więc kontroler tylko loguje zdarzenia mechaniki, nie dublując aktualizacji UI.
 /// Od sprintu 4 zastępuje też okno wyboru ulepszeń (robi je Kiril w SCRUM-82):
 /// po awansie klawisze 1/2/3 wybierają ulepszenie, a z AutoPickUpgrade wybór dzieje się sam.
+/// Od sprintu 5 (SCRUM-102) loguje też zdarzenia strzału, trafienia i zebrania XP,
+/// a klawisz P zatrzymuje i wznawia grę przez GameManager (zastępstwo menu pauzy).
 /// </summary>
 public partial class TestCombat : Node2D
 {
@@ -41,6 +43,9 @@ public partial class TestCombat : Node2D
 		GameEvents.OnXpChanged += OnXpChanged;
 		GameEvents.OnPlayerLeveledUp += OnPlayerLeveledUp;
 		GameEvents.OnRunEnded += OnRunEnded;
+		GameEvents.OnBulletFired += OnBulletFired;
+		GameEvents.OnEnemyHit += OnEnemyHit;
+		GameEvents.OnXpCollected += OnXpCollected;
 	}
 
 	public override void _ExitTree()
@@ -51,6 +56,9 @@ public partial class TestCombat : Node2D
 		GameEvents.OnXpChanged -= OnXpChanged;
 		GameEvents.OnPlayerLeveledUp -= OnPlayerLeveledUp;
 		GameEvents.OnRunEnded -= OnRunEnded;
+		GameEvents.OnBulletFired -= OnBulletFired;
+		GameEvents.OnEnemyHit -= OnEnemyHit;
+		GameEvents.OnXpCollected -= OnXpCollected;
 	}
 
 	public override void _Process(double delta)
@@ -69,6 +77,12 @@ public partial class TestCombat : Node2D
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.P })
+		{
+			TogglePause();
+			return;
+		}
+
 		if (_pendingOptions == null || @event is not InputEventKey { Pressed: true, Echo: false } key)
 		{
 			return;
@@ -99,6 +113,34 @@ public partial class TestCombat : Node2D
 		_pendingOptions = null;
 		GD.Print($"[TestCombat] Wybrano ulepszenie: {chosen}");
 		GameEvents.EmitUpgradeChosen(chosen.Id);
+	}
+
+	private static void TogglePause()
+	{
+		GameManager manager = GameManager.Instance;
+		if (manager == null)
+		{
+			GD.PrintErr("[TestCombat] Brak GameManagera (autoload), pauza niedostępna.");
+			return;
+		}
+
+		bool changed = manager.TogglePause();
+		GD.Print($"[TestCombat] Pauza z menu (P): zmiana={changed}, stan={manager.State}");
+	}
+
+	private void OnBulletFired(Vector2 position)
+	{
+		GD.Print($"[TestCombat] Zdarzenie: strzał z {position.Round()}");
+	}
+
+	private void OnEnemyHit(Vector2 position)
+	{
+		GD.Print($"[TestCombat] Zdarzenie: wróg trafiony przy {position.Round()}");
+	}
+
+	private void OnXpCollected(Vector2 position, int amount)
+	{
+		GD.Print($"[TestCombat] Zdarzenie: zebrano {amount} XP przy {position.Round()}");
 	}
 
 	private void OnPlayerHealthChanged(float currentHealth, float maxHealth)

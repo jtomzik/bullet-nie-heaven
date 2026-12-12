@@ -19,6 +19,7 @@ config/icon="res://assets/icon.svg"
 
 ApiClient="*uid://2vaa8hpva2f4"
 GameManager="*uid://blptstx3t6d8p"
+AudioManager="*res://scripts/entities/AudioManager.cs"
 
 [display]
 
