@@ -6,16 +6,16 @@ namespace BulletNieHeaven.Entities;
 /// Odtwarza muzykę i efekty dźwiękowe gry (autoload „AudioManager”, SCRUM-101).
 /// Muzyka (zapętlona) gra, dopóki na scenie jest gracz (arena), i cichnie po powrocie do menu.
 /// Efekty dźwiękowe są podpięte pod zdarzenia z <see cref="GameEvents"/>: wystrzał, trafienie wroga,
-/// śmierć wroga i zebranie kryształka XP. Brakujący plik dźwięku jest pomijany, więc efekty
-/// zaczną grać same, gdy Mateusz doda pliki do <c>assets/audio/sfx/</c> (SCRUM-76).
+/// śmierć wroga, śmierć gracza i zebranie kryształka XP. Brakujący plik dźwięku jest pomijany, więc efekty
+/// zaczną grać same, gdy pojawią się w projekcie.
 /// </summary>
 public partial class AudioManager : Node
 {
 	/// <summary>Muzyka areny.</summary>
 	public const string MusicPath = "res://assets/sounds/music/music_loop.mp3";
 
-	/// <summary>Dźwięk wystrzału (SCRUM-76).</summary>
-	public const string ShootSfxPath = "res://assets/audio/sfx/shoot.wav";
+	/// <summary>Dźwięk wystrzału pocisku.</summary>
+	public const string ShootSfxPath = "res://assets/sounds/effects/swoosh_sound.mp3";
 
 	/// <summary>Dźwięk trafienia wroga (SCRUM-76).</summary>
 	public const string HitSfxPath = "res://assets/audio/sfx/hit.wav";
@@ -23,8 +23,11 @@ public partial class AudioManager : Node
 	/// <summary>Dźwięk śmierci wroga (SCRUM-76).</summary>
 	public const string EnemyDeathSfxPath = "res://assets/audio/sfx/enemy_death.wav";
 
-	/// <summary>Dźwięk zebrania kryształka XP (SCRUM-76).</summary>
-	public const string XpPickupSfxPath = "res://assets/audio/sfx/xp_pickup.wav";
+	/// <summary>Dźwięk śmierci gracza.</summary>
+	public const string PlayerDeathSfxPath = "res://assets/sounds/effects/death_sound.mp3";
+
+	/// <summary>Dźwięk zebrania kryształka XP.</summary>
+	public const string XpPickupSfxPath = "res://assets/sounds/effects/pop_sound.mp3";
 
 	/// <summary>Aktywna instancja (autoload).</summary>
 	public static AudioManager Instance { get; private set; }
@@ -49,6 +52,7 @@ public partial class AudioManager : Node
 	private AudioStreamPlayer _shoot;
 	private AudioStreamPlayer _hit;
 	private AudioStreamPlayer _enemyDeath;
+	private AudioStreamPlayer _playerDeath;
 	private AudioStreamPlayer _xpPickup;
 
 	public override void _EnterTree()
@@ -68,6 +72,7 @@ public partial class AudioManager : Node
 		GameEvents.OnBulletFired += OnBulletFired;
 		GameEvents.OnEnemyHit += OnEnemyHit;
 		GameEvents.OnEnemyDied += OnEnemyDied;
+		GameEvents.OnPlayerDied += OnPlayerDied;
 		GameEvents.OnXpCollected += OnXpCollected;
 	}
 
@@ -81,17 +86,19 @@ public partial class AudioManager : Node
 		GameEvents.OnBulletFired -= OnBulletFired;
 		GameEvents.OnEnemyHit -= OnEnemyHit;
 		GameEvents.OnEnemyDied -= OnEnemyDied;
+		GameEvents.OnPlayerDied -= OnPlayerDied;
 		GameEvents.OnXpCollected -= OnXpCollected;
 		Instance = null;
 	}
 
 	public override void _Ready()
 	{
-		_music = CreatePlayer("Music", LoadMusic(), MusicVolumeDb, 1);
-		_shoot = CreatePlayer("SfxShoot", LoadOptional(ShootSfxPath), SfxVolumeDb, SfxPolyphony);
-		_hit = CreatePlayer("SfxHit", LoadOptional(HitSfxPath), SfxVolumeDb, SfxPolyphony);
-		_enemyDeath = CreatePlayer("SfxEnemyDeath", LoadOptional(EnemyDeathSfxPath), SfxVolumeDb, SfxPolyphony);
-		_xpPickup = CreatePlayer("SfxXpPickup", LoadOptional(XpPickupSfxPath), SfxVolumeDb, SfxPolyphony);
+		_music = CreatePlayer("Music", LoadWithLoop(MusicPath, loop: true), MusicVolumeDb, 1);
+		_shoot = CreatePlayer("SfxShoot", LoadWithLoop(ShootSfxPath, loop: false), SfxVolumeDb, SfxPolyphony);
+		_hit = CreatePlayer("SfxHit", LoadWithLoop(HitSfxPath, loop: false), SfxVolumeDb, SfxPolyphony);
+		_enemyDeath = CreatePlayer("SfxEnemyDeath", LoadWithLoop(EnemyDeathSfxPath, loop: false), SfxVolumeDb, SfxPolyphony);
+		_playerDeath = CreatePlayer("SfxPlayerDeath", LoadWithLoop(PlayerDeathSfxPath, loop: false), SfxVolumeDb, 1);
+		_xpPickup = CreatePlayer("SfxXpPickup", LoadWithLoop(XpPickupSfxPath, loop: false), SfxVolumeDb, SfxPolyphony);
 	}
 
 	public override void _Process(double delta)
@@ -116,6 +123,8 @@ public partial class AudioManager : Node
 
 	private void OnEnemyDied(Vector2 position) => PlaySfx(_enemyDeath);
 
+	private void OnPlayerDied() => PlaySfx(_playerDeath);
+
 	private void OnXpCollected(Vector2 position, int amount) => PlaySfx(_xpPickup);
 
 	private static void PlaySfx(AudioStreamPlayer player)
@@ -139,21 +148,21 @@ public partial class AudioManager : Node
 		return player;
 	}
 
-	private static AudioStream LoadMusic()
+	private static AudioStream LoadWithLoop(string path, bool loop)
 	{
-		AudioStream stream = LoadOptional(MusicPath);
+		AudioStream stream = LoadOptional(path);
 
-		// Plik .import muzyki ma loop=false (to plik Mateusza), więc zapętlamy w kodzie.
+		// Plik .import muzyki ma loop=false (to plik Mateusza), więc jawnie ustawiamy zapętlenie w kodzie.
 		switch (stream)
 		{
 			case AudioStreamMP3 mp3:
-				mp3.Loop = true;
+				mp3.Loop = loop;
 				break;
 			case AudioStreamOggVorbis ogg:
-				ogg.Loop = true;
+				ogg.Loop = loop;
 				break;
 			case AudioStreamWav wav:
-				wav.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+				wav.LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled;
 				break;
 		}
 
