@@ -5,8 +5,9 @@ namespace BulletNieHeaven.Entities;
 /// <summary>
 /// Reprezentuje pocisk wystrzeliwany przez gracza lub broń.
 /// Odpowiada za ruch, czas życia (zasięg) oraz detekcję kolizji z przeciwnikami (Area2D).
+/// Pociski są brane z <see cref="ObjectPool"/> i do niej wracają zamiast QueueFree.
 /// </summary>
-public partial class Bullet : Area2D
+public partial class Bullet : Area2D, IPoolable
 {
     /// <summary>
     /// Prędkość lotu pocisku w pikselach na sekundę.
@@ -34,10 +35,23 @@ public partial class Bullet : Area2D
     private float _timeAlive = 0.0f;
 
     /// <summary>
-    /// Czy pocisk już kogoś trafił. QueueFree() usuwa węzeł dopiero pod koniec klatki,
-    /// więc bez tej flagi jeden pocisk mógłby zranić kilku wrogów w tej samej klatce.
+    /// Czy pocisk już kogoś trafił albo wrócił do puli. Pula zdejmuje węzeł z drzewa dopiero
+    /// pod koniec klatki, więc bez tej flagi jeden pocisk mógłby zranić kilku wrogów w tej samej klatce.
     /// </summary>
     private bool _hasHit = false;
+
+    /// <inheritdoc />
+    public void OnTakenFromPool()
+    {
+        _timeAlive = 0.0f;
+        _hasHit = false;
+    }
+
+    /// <inheritdoc />
+    public void OnReturnedToPool()
+    {
+        _hasHit = true;
+    }
 
     public override void _Ready()
     {
@@ -65,6 +79,11 @@ public partial class Bullet : Area2D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (_hasHit)
+        {
+            return;
+        }
+
         // Ruch pocisku
         Position += Direction * Speed * (float)delta;
 
@@ -72,7 +91,7 @@ public partial class Bullet : Area2D
         _timeAlive += (float)delta;
         if (_timeAlive >= Lifetime)
         {
-            QueueFree();
+            ObjectPool.Release(this);
         }
     }
 
@@ -111,7 +130,7 @@ public partial class Bullet : Area2D
         {
             _hasHit = true;
             damageable.TakeDamage(Damage);
-            QueueFree();
+            ObjectPool.Release(this);
             return;
         }
 
@@ -120,7 +139,7 @@ public partial class Bullet : Area2D
         {
             _hasHit = true;
             target.Call("TakeDamage", Damage);
-            QueueFree();
+            ObjectPool.Release(this);
             return;
         }
 
@@ -128,7 +147,7 @@ public partial class Bullet : Area2D
         if (isEnemy)
         {
             _hasHit = true;
-            QueueFree();
+            ObjectPool.Release(this);
         }
     }
 }

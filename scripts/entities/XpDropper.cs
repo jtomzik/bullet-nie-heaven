@@ -39,7 +39,7 @@ public partial class XpDropper : Node
 	}
 
 	/// <summary>
-	/// Tworzy kryształek XP w podanej pozycji.
+	/// Pobiera kryształek XP z puli obiektów i stawia go w podanej pozycji.
 	/// </summary>
 	public XpGem SpawnGem(Vector2 position)
 	{
@@ -49,7 +49,12 @@ public partial class XpDropper : Node
 			return null;
 		}
 
-		var gem = GemScene.Instantiate<XpGem>();
+		var gem = ObjectPool.Get<XpGem>(GemScene);
+		if (gem == null)
+		{
+			return null;
+		}
+
 		gem.XpValue = XpPerEnemy;
 		gem.Position = position;
 

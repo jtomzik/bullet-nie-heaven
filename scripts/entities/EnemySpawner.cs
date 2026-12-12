@@ -221,12 +221,17 @@ public partial class EnemySpawner : Node2D
 
 		for (int i = 0; i < count; i++)
 		{
-			Node2D enemy = EnemyScene.Instantiate<Node2D>();
+			Node2D enemy = ObjectPool.Get<Node2D>(EnemyScene);
+			if (enemy == null)
+			{
+				return;
+			}
 
-			// HP ustawiamy przed AddChild, bo wróg inicjalizuje HealthComponent w _Ready.
+			// HP ustawiamy przed AddChild, bo wróg inicjalizuje HealthComponent w _Ready
+			// (a ponownie użyty z puli w _EnterTree).
 			if (enemy is Enemy scalable)
 			{
-				scalable.MaxHealth *= healthMultiplier;
+				scalable.ApplyHealthMultiplier(healthMultiplier);
 			}
 
 			container.AddChild(enemy);
