@@ -19,7 +19,7 @@ public partial class Player : CharacterBody2D, IDamageable
 	/// Prędkość poruszania się gracza w pikselach na sekundę.
 	/// </summary>
 	[Export]
-	public float Speed { get; set; } = 300.0f;
+	public float Speed { get; set; } = 250.0f;
 
 	[ExportGroup("Życie i Obrona")]
 	/// <summary>
@@ -30,9 +30,10 @@ public partial class Player : CharacterBody2D, IDamageable
 
 	/// <summary>
 	/// Czas trwania chwilowej nietykalności po otrzymaniu obrażeń (w sekundach).
+	/// W tym czasie gracz nie otrzymuje obrażeń i może przechodzić przez przeciwników.
 	/// </summary>
 	[Export]
-	public float InvulnerabilityDuration { get; set; } = 0.8f;
+	public float InvulnerabilityDuration { get; set; } = 0.5f;
 
 	/// <summary>
 	/// Komponent punktów życia gracza.
@@ -115,6 +116,10 @@ public partial class Player : CharacterBody2D, IDamageable
 	private float _basePickupRadius;
 
 	private Tween _invulnerabilityTween;
+
+	// Przeciwnicy, z którymi kolizje są wyłączone na czas nietykalności (w obie strony).
+	private readonly HashSet<PhysicsBody2D> _phasedEnemies = new();
+	private bool _phasingThroughEnemies;
 	private AnimatedSprite2D _animatedSprite;
 
 	public override void _Ready()
@@ -168,6 +173,11 @@ public partial class Player : CharacterBody2D, IDamageable
 		if (Health != null && Health.IsDead)
 		{
 			return;
+		}
+
+		if (_phasingThroughEnemies)
+		{
+			PhaseThroughEnemies();
 		}
 
 		HandleMovement();
@@ -241,6 +251,13 @@ public partial class Player : CharacterBody2D, IDamageable
 			{
 				if (collider.IsInGroup("enemies") || collider.IsInGroup("enemy"))
 				{
+					// Wróg zabity w tej klatce stoi jeszcze w drzewie do końca klatki (ObjectPool),
+					// ale nie powinien już ranić.
+					if (collider is IDamageable && collider.GetNodeOrNull<HealthComponent>("HealthComponent") is { IsDead: true })
+					{
+						continue;
+					}
+
 					float contactDamage = 15.0f;
 					if (collider is DummyEnemy dummy)
 					{
@@ -285,6 +302,9 @@ public partial class Player : CharacterBody2D, IDamageable
 		_invulnerabilityTween = CreateTween().SetLoops();
 		_invulnerabilityTween.TweenProperty(this, "modulate:a", 0.3f, 0.1f);
 		_invulnerabilityTween.TweenProperty(this, "modulate:a", 1.0f, 0.1f);
+
+		_phasingThroughEnemies = true;
+		PhaseThroughEnemies();
 	}
 
 	/// <summary>
@@ -295,6 +315,48 @@ public partial class Player : CharacterBody2D, IDamageable
 		_invulnerabilityTween?.Kill();
 		_invulnerabilityTween = null;
 		Modulate = Colors.White;
+		StopPhasingThroughEnemies();
+	}
+
+	/// <summary>
+	/// Wyłącza kolizje gracza z przeciwnikami (w obie strony), żeby w czasie nietykalności
+	/// gracz mógł przejść przez tłum. Wołane co klatkę, bo w tym czasie mogą pojawić się nowi wrogowie.
+	/// Ściany dalej blokują gracza.
+	/// </summary>
+	private void PhaseThroughEnemies()
+	{
+		AddPhaseExceptions("enemies");
+		AddPhaseExceptions("enemy");
+	}
+
+	private void AddPhaseExceptions(string group)
+	{
+		foreach (Node node in GetTree().GetNodesInGroup(group))
+		{
+			if (node is PhysicsBody2D body && body != this && _phasedEnemies.Add(body))
+			{
+				AddCollisionExceptionWith(body);
+				body.AddCollisionExceptionWith(this);
+			}
+		}
+	}
+
+	/// <summary>
+	/// Przywraca kolizje z przeciwnikami po końcu nietykalności.
+	/// </summary>
+	private void StopPhasingThroughEnemies()
+	{
+		_phasingThroughEnemies = false;
+		foreach (PhysicsBody2D body in _phasedEnemies)
+		{
+			if (IsInstanceValid(body))
+			{
+				RemoveCollisionExceptionWith(body);
+				body.RemoveCollisionExceptionWith(this);
+			}
+		}
+
+		_phasedEnemies.Clear();
 	}
 
 	/// <summary>
@@ -304,6 +366,7 @@ public partial class Player : CharacterBody2D, IDamageable
 	{
 		GD.Print("[Player] Gracz zginął! Koniec gry.");
 		_invulnerabilityTween?.Kill();
+		StopPhasingThroughEnemies();
 		_animatedSprite?.Stop();
 		Modulate = new Color(0.4f, 0.4f, 0.4f, 0.8f);
 		GameEvents.EmitPlayerDied();
