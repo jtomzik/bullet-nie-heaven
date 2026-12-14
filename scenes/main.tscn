@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/entities/xp_gem.tscn" id="8_xpgem"]
 [ext_resource type="PackedScene" uid="uid://beo7an22e4tmh" path="res://scenes/UI/LevelUpPopup.tscn" id="9_levelup"]
 [ext_resource type="PackedScene" uid="uid://c8gameov3r1ui" path="res://scenes/UI/GameOver.tscn" id="10_gameover"]
+[ext_resource type="PackedScene" uid="uid://d4pausem3nu1ui" path="res://scenes/UI/PauseMenu.tscn" id="11_pausemenu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(800, 80)
@@ -80,5 +81,7 @@ GemScene = ExtResource("8_xpgem")
 [node name="LevelUpPopup" parent="." unique_id=1938083495 instance=ExtResource("9_levelup")]
 
 [node name="GameOver" parent="." unique_id=1841656435 instance=ExtResource("10_gameover")]
+
+[node name="PauseMenu" parent="." unique_id=1951002101 instance=ExtResource("11_pausemenu")]
 
 [editable path="Player"]
