@@ -96,8 +96,9 @@ animations = [{
 "speed": 8.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_aob73"]
-size = Vector2(32, 32)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 8.0
+height = 24.0
 
 [node name="Player" type="CharacterBody2D" unique_id=122559061]
 script = ExtResource("1_4flbx")
@@ -110,7 +111,8 @@ animation = &"idle"
 autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=766367632]
-shape = SubResource("RectangleShape2D_aob73")
+position = Vector2(0, 3)
+shape = SubResource("CapsuleShape2D_body")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1849204732]
 zoom = Vector2(2, 2)
