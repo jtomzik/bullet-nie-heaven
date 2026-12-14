@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://crd5rh167pksw" path="res://scenes/entities/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://d3crcqmje8ywe" path="res://scenes/UI/HUD.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/entities/xp_gem.tscn" id="4_xpgem"]
+[ext_resource type="PackedScene" uid="uid://d4pausem3nu1ui" path="res://scenes/UI/PauseMenu.tscn" id="5_pausemenu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_horiz"]
 size = Vector2(1281, 19)
@@ -90,6 +91,8 @@ editor_draw_limits = true
 
 [node name="HUD" parent="." unique_id=818726754 instance=ExtResource("3_hud")]
 
+[node name="PauseMenu" parent="." unique_id=1951002001 instance=ExtResource("5_pausemenu")]
+
 [node name="XpTestGems" type="Node2D" parent="." unique_id=1951001001]
 
 [node name="XpGem1" parent="XpTestGems" unique_id=1951001002 instance=ExtResource("4_xpgem")]
@@ -145,4 +148,4 @@ offset_bottom = 632.0
 theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.08, 0.9)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 14
-text = "TEST UI (HUD + XP): WSAD / Strzałki — zbieraj kryształki XP, aby sprawdzić pasek doświadczenia i etykietę „Poz. X”."
+text = "TEST UI (HUD + XP + PAUSE): WSAD / Strzałki — zbieraj kryształki XP • Esc — otwórz/zamknij menu pauzy."

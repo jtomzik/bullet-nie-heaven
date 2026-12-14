@@ -1,0 +1,338 @@
+[gd_scene format=3 uid="uid://d4pausem3nu1ui"]
+
+[ext_resource type="Script" path="res://scripts/UI/PauseMenu.cs" id="1_pausemenu"]
+[ext_resource type="Theme" path="res://assets/themes/MenuTheme.tres" id="2_theme"]
+
+[sub_resource type="Gradient" id="Gradient_pause_vignette"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.05, 0.07, 0.065, 0.22, 0.04, 0.05, 0.06, 0.65, 0.02, 0.03, 0.035, 0.92)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_pause_vignette"]
+gradient = SubResource("Gradient_pause_vignette")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.45)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resume_normal"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.18, 0.34, 0.21, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.56, 0.78, 0.41, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.35, 0.65, 0.3, 0.25)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resume_hover"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.24, 0.44, 0.26, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.95, 0.78, 0.36, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.95, 0.78, 0.36, 0.3)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_resume_pressed"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.14, 0.26, 0.16, 0.98)
+border_width_left = 2
+border_width_top = 3
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.66, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="PauseMenu" type="CanvasLayer" node_paths=PackedStringArray("_rootControl", "_dimBackdrop", "_menuPanel", "_runStatsLabel", "_resumeButton", "_optionsButton", "_restartButton", "_mainMenuButton", "_fadeOverlay", "_optionsOverlay", "_masterVolumeSlider", "_volumeValueLabel", "_muteCheck", "_fullscreenCheck", "_vsyncCheck", "_optionsBackButton")]
+layer = 8
+process_mode = 3
+script = ExtResource("1_pausemenu")
+_rootControl = NodePath("RootControl")
+_dimBackdrop = NodePath("RootControl/DimBackdrop")
+_menuPanel = NodePath("RootControl/CenterContainer/MainVBox/MenuPanel")
+_runStatsLabel = NodePath("RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer/RunStatsLabel")
+_resumeButton = NodePath("RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonResume")
+_optionsButton = NodePath("RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonOptions")
+_restartButton = NodePath("RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonRestart")
+_mainMenuButton = NodePath("RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer/ButtonMainMenu")
+_fadeOverlay = NodePath("RootControl/FadeOverlay")
+_optionsOverlay = NodePath("RootControl/OptionsOverlay")
+_masterVolumeSlider = NodePath("RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow/MasterVolumeSlider")
+_volumeValueLabel = NodePath("RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow/VolumeValueLabel")
+_muteCheck = NodePath("RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/MuteCheck")
+_fullscreenCheck = NodePath("RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/FullscreenCheck")
+_vsyncCheck = NodePath("RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VsyncCheck")
+_optionsBackButton = NodePath("RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/ButtonOptionsBack")
+
+[node name="RootControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="DimBackdrop" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.04, 0.045, 0.78)
+
+[node name="Vignette" type="TextureRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_pause_vignette")
+expand_mode = 1
+
+[node name="AmbientSpores" type="CPUParticles2D" parent="RootControl"]
+position = Vector2(576, 600)
+amount = 20
+lifetime = 5.5
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(620, 100)
+direction = Vector2(0, -1)
+spread = 28.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 12.0
+initial_velocity_max = 26.0
+scale_amount_min = 2.0
+scale_amount_max = 4.5
+color = Color(0.92, 0.78, 0.38, 0.4)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="RootControl/CenterContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="HeaderBlock" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="KickerLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.78, 0.56, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "FOREST ARENA • TIME FROZEN"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="RootControl/CenterContainer/MainVBox/HeaderBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.78)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/outline_size = 9
+theme_override_constants/shadow_outline_size = 6
+theme_override_font_sizes/font_size = 54
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="MenuPanel" type="PanelContainer" parent="RootControl/CenterContainer/MainVBox"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="MenuContainer" type="VBoxContainer" parent="RootControl/CenterContainer/MainVBox/MenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RunStatsLabel" type="Label" parent="RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.78, 0.56, 0.95)
+theme_override_font_sizes/font_size = 14
+text = "Time 00:00  •  0 Kills  •  Lv. 1"
+horizontal_alignment = 1
+
+[node name="HSeparatorTop" type="HSeparator" parent="RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer"]
+layout_mode = 2
+
+[node name="ButtonResume" type="Button" parent="RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonMainMenu")
+focus_neighbor_bottom = NodePath("../ButtonOptions")
+theme_override_colors/font_color = Color(0.97, 0.96, 0.86, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_resume_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_resume_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_resume_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_resume_hover")
+text = "RESUME"
+
+[node name="ButtonOptions" type="Button" parent="RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonResume")
+focus_neighbor_bottom = NodePath("../ButtonRestart")
+text = "OPTIONS"
+
+[node name="ButtonRestart" type="Button" parent="RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonOptions")
+focus_neighbor_bottom = NodePath("../ButtonMainMenu")
+text = "RESTART"
+
+[node name="HSeparatorBottom" type="HSeparator" parent="RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer"]
+layout_mode = 2
+
+[node name="ButtonMainMenu" type="Button" parent="RootControl/CenterContainer/MainVBox/MenuPanel/MenuContainer"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_neighbor_top = NodePath("../ButtonRestart")
+focus_neighbor_bottom = NodePath("../ButtonResume")
+text = "MAIN MENU"
+
+[node name="ControlsHintLabel" type="Label" parent="RootControl/CenterContainer/MainVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.6, 0.58, 0.75)
+theme_override_font_sizes/font_size = 13
+text = "Esc to Resume • WSAD / Arrows to Navigate • Enter to Select"
+horizontal_alignment = 1
+
+[node name="OptionsOverlay" type="ColorRect" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.035, 0.76)
+
+[node name="OptionsCenter" type="CenterContainer" parent="RootControl/OptionsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OptionsPanel" type="PanelContainer" parent="RootControl/OptionsOverlay/OptionsCenter"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="OptionsVBox" type="VBoxContainer" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="OptionsHeader" type="Label" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.91, 0.76, 1)
+theme_override_font_sizes/font_size = 28
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+
+[node name="VolumeRow" type="HBoxContainer" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VolumeLabel" type="Label" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Master Volume"
+
+[node name="MasterVolumeSlider" type="HSlider" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_neighbor_top = NodePath("../../ButtonOptionsBack")
+focus_neighbor_bottom = NodePath("../../MuteCheck")
+value = 100.0
+
+[node name="VolumeValueLabel" type="Label" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox/VolumeRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.72, 0.34, 1)
+theme_override_font_sizes/font_size = 16
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MuteCheck" type="CheckButton" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+focus_neighbor_top = NodePath("../VolumeRow/MasterVolumeSlider")
+focus_neighbor_bottom = NodePath("../FullscreenCheck")
+text = "Mute Audio"
+
+[node name="FullscreenCheck" type="CheckButton" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+focus_neighbor_top = NodePath("../MuteCheck")
+focus_neighbor_bottom = NodePath("../VsyncCheck")
+text = "Fullscreen Mode"
+
+[node name="VsyncCheck" type="CheckButton" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+focus_neighbor_top = NodePath("../FullscreenCheck")
+focus_neighbor_bottom = NodePath("../ButtonOptionsBack")
+button_pressed = true
+text = "VSync"
+
+[node name="HSeparator2" type="HSeparator" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+
+[node name="ButtonOptionsBack" type="Button" parent="RootControl/OptionsOverlay/OptionsCenter/OptionsPanel/OptionsVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_neighbor_top = NodePath("../VsyncCheck")
+focus_neighbor_bottom = NodePath("../VolumeRow/MasterVolumeSlider")
+text = "BACK"
+
+[node name="FadeOverlay" type="ColorRect" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.03, 1)
