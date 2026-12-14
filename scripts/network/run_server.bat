@@ -1,5 +1,6 @@
 @echo off
-title Bullet Nie Heaven - Backend API
+cd /d "%~dp0"
+title Bullet Nie-Heaven - Backend API
 echo Uruchamianie serwera backendowego na http://localhost:5157 ...
 echo Swagger UI dostepny pod: http://localhost:5157/swagger
 echo Aby zatrzymac serwer, nacisnij Ctrl+C lub zamknij to okno.

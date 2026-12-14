@@ -32,11 +32,13 @@ public partial class ApiClient : Node
 		PropertyNameCaseInsensitive = true
 	};
 
-	// Jeden wspólny adres bazowy zgodny z run_server.bat
-	private const string BaseUrl = "http://localhost:5157/api";
-	
+	// Domyślny adres bazowy zgodny z run_server.bat; można go nadpisać zmienną BULLET_API_URL
+	// lub plikiem server_config.json obok pliku .exe (albo w user://server_config.json).
+	private const string DefaultBaseUrl = "http://localhost:5157/api";
+	private const string ServerConfigFileName = "server_config.json";
 	private const string LocalScoresPath = "user://local_scores.json";
 
+	public static string BaseUrl { get; private set; } = DefaultBaseUrl;
 	public static bool IsServerOnline { get; private set; } = false;
 	public static string SessionToken { get; private set; } = string.Empty;
 	public static int CurrentUserId { get; private set; } = 0;
@@ -50,8 +52,108 @@ public partial class ApiClient : Node
 	public override void _Ready()
 	{
 		ProcessMode = ProcessModeEnum.Always;
+		LoadServerConfig();
 		Reporter = new ScoreReporter { Name = "ScoreReporter" };
 		AddChild(Reporter);
+	}
+
+	private static void LoadServerConfig()
+	{
+		// 1. Zmienna środowiskowa BULLET_API_URL (najwyższy priorytet)
+		string envUrl = System.Environment.GetEnvironmentVariable("BULLET_API_URL");
+		if (TryNormalizeBaseUrl(envUrl, out string normalizedEnv))
+		{
+			BaseUrl = normalizedEnv;
+			GD.Print($"[ApiClient] Adres serwera API (BULLET_API_URL): {BaseUrl}");
+			return;
+		}
+
+		// 2. Plik server_config.json obok wyeksportowanego .exe
+		if (!OS.HasFeature("editor"))
+		{
+			string exeDir = System.IO.Path.GetDirectoryName(OS.GetExecutablePath());
+			if (!string.IsNullOrEmpty(exeDir))
+			{
+				string exeConfigPath = System.IO.Path.Combine(exeDir, ServerConfigFileName);
+				if (TryReadBaseUrlFromFile(exeConfigPath, out string exeUrl))
+				{
+					BaseUrl = exeUrl;
+					GD.Print($"[ApiClient] Adres serwera API ({exeConfigPath}): {BaseUrl}");
+					return;
+				}
+			}
+		}
+
+		// 3. Opcjonalny plik user://server_config.json
+		string userConfigPath = ProjectSettings.GlobalizePath($"user://{ServerConfigFileName}");
+		if (TryReadBaseUrlFromFile(userConfigPath, out string userUrl))
+		{
+			BaseUrl = userUrl;
+			GD.Print($"[ApiClient] Adres serwera API (user://{ServerConfigFileName}): {BaseUrl}");
+			return;
+		}
+
+		BaseUrl = DefaultBaseUrl;
+		GD.Print($"[ApiClient] Adres serwera API (domyślny): {BaseUrl}");
+	}
+
+	private static bool TryReadBaseUrlFromFile(string filePath, out string normalizedUrl)
+	{
+		normalizedUrl = string.Empty;
+		if (string.IsNullOrWhiteSpace(filePath) || !System.IO.File.Exists(filePath))
+		{
+			return false;
+		}
+
+		try
+		{
+			string raw = System.IO.File.ReadAllText(filePath);
+			using JsonDocument doc = JsonDocument.Parse(raw);
+			if (doc.RootElement.ValueKind == JsonValueKind.Object)
+			{
+				if (doc.RootElement.TryGetProperty("baseUrl", out JsonElement prop) && prop.ValueKind == JsonValueKind.String
+					&& TryNormalizeBaseUrl(prop.GetString(), out normalizedUrl))
+				{
+					return true;
+				}
+				if (doc.RootElement.TryGetProperty("BaseUrl", out JsonElement propPascal) && propPascal.ValueKind == JsonValueKind.String
+					&& TryNormalizeBaseUrl(propPascal.GetString(), out normalizedUrl))
+				{
+					return true;
+				}
+			}
+		}
+		catch (Exception e)
+		{
+			GD.PrintErr($"[ApiClient] Nie udało się odczytać {filePath}: {e.Message}");
+		}
+
+		return false;
+	}
+
+	private static bool TryNormalizeBaseUrl(string rawUrl, out string normalizedUrl)
+	{
+		normalizedUrl = string.Empty;
+		if (string.IsNullOrWhiteSpace(rawUrl))
+		{
+			return false;
+		}
+
+		string trimmed = rawUrl.Trim().TrimEnd('/');
+		if (!Uri.TryCreate(trimmed, UriKind.Absolute, out Uri uri)
+			|| (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+		{
+			return false;
+		}
+
+		// Jeśli podano sam host/port (np. http://192.168.1.10:5157), dopisz automatycznie /api
+		if (string.IsNullOrEmpty(uri.AbsolutePath) || uri.AbsolutePath == "/")
+		{
+			trimmed += "/api";
+		}
+
+		normalizedUrl = trimmed;
+		return true;
 	}
 
 	// Szybkie sprawdzenie statusu serwera z limitem czasu (domyślnie 3 sekundy)
