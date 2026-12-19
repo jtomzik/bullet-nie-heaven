@@ -18,10 +18,10 @@ public partial class AudioManager : Node
 	public const string ShootSfxPath = "res://assets/sounds/effects/swoosh_sound.mp3";
 
 	/// <summary>Dźwięk trafienia wroga (SCRUM-76).</summary>
-	public const string HitSfxPath = "res://assets/audio/sfx/hit.wav";
+	public const string HitSfxPath = "res://assets/sounds/effects/hit.mp3";
 
 	/// <summary>Dźwięk śmierci wroga (SCRUM-76).</summary>
-	public const string EnemyDeathSfxPath = "res://assets/audio/sfx/enemy_death.wav";
+	public const string EnemyDeathSfxPath = "res://assets/sounds/effects/enemy_death.mp3";
 
 	/// <summary>Dźwięk śmierci gracza.</summary>
 	public const string PlayerDeathSfxPath = "res://assets/sounds/effects/death_sound.mp3";
