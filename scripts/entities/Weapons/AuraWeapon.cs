@@ -49,6 +49,10 @@ public partial class AuraWeapon : Weapon
 	/// <summary>Obrażenia fali po ulepszeniach.</summary>
 	public float Damage => ScaleDamage(BaseDamage);
 
+	private const int AuraColumns = 8;
+	private const int AuraRows = 3;
+	private const int AuraFrameCount = 16;
+
 	private float _pulseTime = -1.0f;
 	private Sprite2D _sprite;
 
@@ -63,6 +67,9 @@ public partial class AuraWeapon : Weapon
 			{
 				Texture = GD.Load<Texture2D>(TexturePath),
 				TextureFilter = TextureFilterEnum.Nearest,
+				Hframes = AuraColumns,
+				Vframes = AuraRows,
+				Offset = new Vector2(0, -11),
 				Visible = false,
 			};
 			AddChild(_sprite);
@@ -164,8 +171,9 @@ public partial class AuraWeapon : Weapon
 		}
 
 		float t = Mathf.Clamp(_pulseTime / PulseDuration, 0.0f, 1.0f);
-		float textureRadius = Mathf.Max(1.0f, _sprite.Texture.GetWidth() * 0.5f);
-		_sprite.Scale = Vector2.One * (Radius * t / textureRadius);
-		_sprite.Modulate = Colors.White with { A = 1.0f - t };
+		float frameWidth = Mathf.Max(1.0f, _sprite.Texture.GetWidth() / (float)AuraColumns);
+		_sprite.Scale = Vector2.One * (Radius / (frameWidth * 0.5f));
+		_sprite.Frame = Mathf.Clamp(Mathf.FloorToInt(t * AuraFrameCount), 0, AuraFrameCount - 1);
+		_sprite.Modulate = Colors.White;
 	}
 }

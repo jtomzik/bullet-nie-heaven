@@ -13,13 +13,22 @@
 [ext_resource type="PackedScene" uid="uid://d4pausem3nu1ui" path="res://scenes/UI/PauseMenu.tscn" id="11_pausemenu"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
-size = Vector2(800, 80)
+size = Vector2(1208, 108)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
-size = Vector2(80, 800)
+size = Vector2(156, 768)
 
 [node name="Main" type="Node2D" unique_id=1459103749]
 y_sort_enabled = true
+
+[node name="DirtFloor" type="ColorRect" parent="." unique_id=1596001201]
+z_index = -2
+offset_left = 100.0
+offset_top = 48.0
+offset_right = 1284.0
+offset_bottom = 716.0
+mouse_filter = 2
+color = Color(0.157, 0.125, 0.082, 1)
 
 [node name="Map" type="Sprite2D" parent="." unique_id=1273894000]
 z_index = -1
@@ -29,22 +38,24 @@ texture = ExtResource("1_map")
 centered = false
 
 [node name="Player" parent="." unique_id=122559061 instance=ExtResource("2_sugp2")]
-position = Vector2(400, 400)
+position = Vector2(692, 388)
 
 [node name="Camera2D" parent="Player" index="2" unique_id=1849204732]
-limit_right = 800
-limit_bottom = 800
+limit_left = 88
+limit_top = 36
+limit_right = 1296
+limit_bottom = 728
 
 [node name="Bush1" type="Sprite2D" parent="." unique_id=2086758138]
 texture_filter = 1
-position = Vector2(230, 240)
+position = Vector2(420, 260)
 scale = Vector2(2, 2)
 texture = ExtResource("3_bush")
 offset = Vector2(0, -14)
 
 [node name="Bush2" type="Sprite2D" parent="." unique_id=1047346664]
 texture_filter = 1
-position = Vector2(560, 520)
+position = Vector2(960, 490)
 scale = Vector2(2, 2)
 texture = ExtResource("3_bush")
 offset = Vector2(0, -14)
@@ -52,25 +63,25 @@ offset = Vector2(0, -14)
 [node name="Walls" type="StaticBody2D" parent="." unique_id=428917463]
 
 [node name="TopWall" type="CollisionShape2D" parent="Walls" unique_id=444949475]
-position = Vector2(400, 40)
+position = Vector2(692, 54)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="BottomWall" type="CollisionShape2D" parent="Walls" unique_id=1881855887]
-position = Vector2(400, 760)
+position = Vector2(692, 722)
 shape = SubResource("RectangleShape2D_wall_h")
 
 [node name="LeftWall" type="CollisionShape2D" parent="Walls" unique_id=1974678976]
-position = Vector2(40, 400)
+position = Vector2(78, 388)
 shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="RightWall" type="CollisionShape2D" parent="Walls" unique_id=2069976834]
-position = Vector2(760, 400)
+position = Vector2(1306, 388)
 shape = SubResource("RectangleShape2D_wall_v")
 
 [node name="EnemySpawner" type="Node2D" parent="." unique_id=2108410217]
 script = ExtResource("4_spawner")
 EnemyScene = ExtResource("5_enemy")
-ArenaBounds = Rect2(80, 80, 640, 640)
+ArenaBounds = Rect2(156, 108, 1072, 560)
 
 [node name="XpDropper" type="Node" parent="." unique_id=469917118]
 script = ExtResource("7_xpdropper")
