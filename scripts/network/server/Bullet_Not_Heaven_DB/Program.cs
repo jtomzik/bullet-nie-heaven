@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Bullet_Not_Heaven_DB.Data;
+using Bullet_Not_Heaven_DB.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<ISessionTokenService, SessionTokenService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
 
