@@ -1,7 +1,9 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Bullet_Not_Heaven_DB.Data;
 using Bullet_Not_Heaven_DB.Models;
+using Bullet_Not_Heaven_DB.Services;
 
 namespace Bullet_Not_Heaven_DB.Controllers
 {
@@ -10,10 +12,12 @@ namespace Bullet_Not_Heaven_DB.Controllers
     public class ScoreController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly ISessionTokenService _sessionTokens;
 
-        public ScoreController(AppDbContext context)
+        public ScoreController(AppDbContext context, ISessionTokenService sessionTokens)
         {
             _context = context;
+            _sessionTokens = sessionTokens;
         }
 
         // DTO określające, co gra wyśle po zakończeniu rundy
@@ -27,17 +31,37 @@ namespace Bullet_Not_Heaven_DB.Controllers
         // POST: /api/score
         // Endpoint wywoływany przez grę po ekranie Game Over
         [HttpPost]
-        public async Task<IActionResult> SubmitScore([FromBody] ScoreRequest request)
+        public async Task<IActionResult> SubmitScore([FromBody] ScoreRequest? request)
         {
-            var userExists = await _context.Users.AnyAsync(u => u.Id == request.UserId);
+            if (!TryExtractBearerToken(out var token) || !_sessionTokens.TryValidateToken(token, out var authenticatedUserId))
+            {
+                return Unauthorized("Wymagany jest ważny token sesji (Authorization: Bearer <token>).");
+            }
+
+            if (request == null)
+            {
+                return BadRequest("Brak danych wyniku.");
+            }
+
+            if (request.UserId != 0 && request.UserId != authenticatedUserId)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, "Brak uprawnień do zapisu wyniku dla innego użytkownika.");
+            }
+
+            if (request.SurvivalTimeInSeconds < 0 || request.EnemiesKilled < 0)
+            {
+                return BadRequest("Czas przetrwania oraz liczba pokonanych wrogów nie mogą być ujemne.");
+            }
+
+            var userExists = await _context.Users.AnyAsync(u => u.Id == authenticatedUserId);
             if (!userExists)
             {
-                return NotFound("Nie znaleziono użytkownika o podanym ID.");
+                return Unauthorized("Konto powiązane z sesją nie istnieje.");
             }
 
             var score = new Score
             {
-                UserId = request.UserId,
+                UserId = authenticatedUserId,
                 SurvivalTimeInSeconds = request.SurvivalTimeInSeconds,
                 EnemiesKilled = request.EnemiesKilled
             };
@@ -46,6 +70,26 @@ namespace Bullet_Not_Heaven_DB.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Wynik zapisany na serwerze." });
+        }
+
+        private bool TryExtractBearerToken(out string token)
+        {
+            token = string.Empty;
+            var headerValue = Request.Headers.Authorization.ToString();
+            if (string.IsNullOrWhiteSpace(headerValue))
+            {
+                return false;
+            }
+
+            if (!AuthenticationHeaderValue.TryParse(headerValue, out var authHeader)
+                || !string.Equals(authHeader.Scheme, "Bearer", StringComparison.OrdinalIgnoreCase)
+                || string.IsNullOrWhiteSpace(authHeader.Parameter))
+            {
+                return false;
+            }
+
+            token = authHeader.Parameter.Trim();
+            return true;
         }
 
         // GET: /api/score/top10

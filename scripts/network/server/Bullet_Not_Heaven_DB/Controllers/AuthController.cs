@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Bullet_Not_Heaven_DB.Data;
 using Bullet_Not_Heaven_DB.Models;
+using Bullet_Not_Heaven_DB.Services;
 
 namespace Bullet_Not_Heaven_DB.Controllers
 {
@@ -9,32 +10,62 @@ namespace Bullet_Not_Heaven_DB.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private const int MinUsernameLength = 3;
+        private const int MaxUsernameLength = 50;
+        private const int MinPasswordLength = 4;
+        private const int MaxPasswordLength = 100;
 
-        public AuthController(AppDbContext context)
+        private readonly AppDbContext _context;
+        private readonly ISessionTokenService _sessionTokens;
+
+        public AuthController(AppDbContext context, ISessionTokenService sessionTokens)
         {
             _context = context;
+            _sessionTokens = sessionTokens;
         }
 
         public class AuthRequest
         {
-            public string Username { get; set; } = string.Empty;
-            public string Password { get; set; } = string.Empty;
+            public string? Username { get; set; }
+            public string? Password { get; set; }
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] AuthRequest request)
+        public async Task<IActionResult> Register([FromBody] AuthRequest? request)
         {
-            if (await _context.Users.AnyAsync(u => u.Username == request.Username))
+            if (request == null)
+            {
+                return BadRequest("Brak danych rejestracji.");
+            }
+
+            var username = request.Username?.Trim() ?? string.Empty;
+            var password = request.Password ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                return BadRequest("Nazwa użytkownika i hasło są wymagane.");
+            }
+
+            if (username.Length < MinUsernameLength || username.Length > MaxUsernameLength)
+            {
+                return BadRequest($"Nazwa użytkownika musi mieć od {MinUsernameLength} do {MaxUsernameLength} znaków.");
+            }
+
+            if (password.Length < MinPasswordLength || password.Length > MaxPasswordLength)
+            {
+                return BadRequest($"Hasło musi mieć od {MinPasswordLength} do {MaxPasswordLength} znaków.");
+            }
+
+            if (await _context.Users.AnyAsync(u => u.Username == username))
             {
                 return BadRequest("Użytkownik o takiej nazwie już istnieje.");
             }
 
             var user = new User
             {
-                Username = request.Username,
+                Username = username,
                 // Bezpieczne haszowanie hasła przed zapisem do bazy
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password)
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(password)
             };
 
             _context.Users.Add(user);
@@ -44,18 +75,30 @@ namespace Bullet_Not_Heaven_DB.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] AuthRequest request)
+        public async Task<IActionResult> Login([FromBody] AuthRequest? request)
         {
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == request.Username);
+            if (request == null)
+            {
+                return BadRequest("Brak danych logowania.");
+            }
+
+            var username = request.Username?.Trim() ?? string.Empty;
+            var password = request.Password ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+            {
+                return BadRequest("Nazwa użytkownika i hasło są wymagane.");
+            }
+
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
 
             // Weryfikacja loginu oraz zgodności skrótu hasła
-            if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+            if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
             {
                 return Unauthorized("Nieprawidłowa nazwa użytkownika lub hasło.");
             }
 
-            // Generowanie prostego tokenu sesji (w przyszłości można tu wpiąć pełne JWT)
-            var token = Guid.NewGuid().ToString();
+            var token = _sessionTokens.CreateToken(user.Id);
 
             return Ok(new { message = "Zalogowano pomyślnie.", userId = user.Id, token = token });
         }
